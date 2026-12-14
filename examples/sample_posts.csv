@@ -1,0 +1,11 @@
+published_date,channel,post_id,title,url,views,engagement,note
+2026-11-11,website,web-1111,1인 사업자를 위한 주간 지표 대시보드 설계 가이드,https://example.com/blog/weekly-dashboard,1420,48,검색 키워드 1페이지 진입
+2026-11-13,website,web-1113,CSV 한 파일로 8개 채널 지표 통합하기,https://example.com/blog/csv-schema,510,19,가이드 후속 글
+2026-10-28,youtube,yt-1028,노코드 없이 파이썬으로 나만의 성과 리포트 만들기 (20분 실습),https://youtube.com/watch?v=demo1028,7800,412,알고리즘 추천 유입
+2026-11-18,naver_blog,nb-1118,월요일 아침 10분 주간 회고 체크리스트 무료 공유,https://blog.naver.com/example/1118,2650,128,네이버 홈 피드 노출
+2026-11-04,instagram,ig-1104,반복 문서 작업을 10분으로 줄이는 3단계 릴스,https://instagram.com/p/demo1104,11900,640,저장 수 310회
+2026-11-25,linkedin,li-1125,8개 채널을 혼자 운영하며 만든 코드 기반 주간 회고 시스템,https://linkedin.com/posts/demo1125,14200,415,재게시 48회
+2026-12-09,website,web-1209,AI 리포트에서 환각을 막는 코드와 프롬프트 분리법,https://example.com/blog/split-code-ai,780,31,이번 주 대표 글
+2026-12-10,youtube,yt-1210,링크드인 엑셀 통계를 1초 만에 분석하는 법,https://youtube.com/watch?v=demo1210,3600,195,이번 주 신규 영상
+2026-12-11,linkedin,li-1211,이중축 그래프를 버리고 2패널 차트로 바꾼 이유,https://linkedin.com/posts/demo1211,6100,198,이번 주 주요 게시물
+2026-12-10,naver_premium,np-1210,2027년 1인 콘텐츠 운영 계획표 및 주간 지표 템플릿,https://contents.premium.naver.com/example/1210,540,62,유료 구독 전환 기여

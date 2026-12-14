@@ -1,0 +1,4 @@
+published_date,channel,post_id,title,url,views,engagement,note
+2026-12-09,website,web-001,예시: 주간 채널 지표 자동화 설계 가이드,https://example.com/posts/weekly-review,420,15,검색 유입 상위 글
+2026-12-10,youtube,yt-001,예시: 8개 채널 주간 회고 한 번에 끝내기,https://youtube.com/watch?v=example01,1850,94,설명란 템플릿 링크 포함
+2026-12-11,linkedin,li-001,예시: 숫자는 코드가 판단하고 문장은 AI가 쓰는 이유,https://linkedin.com/posts/example01,4100,132,댓글 토론 활발

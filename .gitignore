@@ -1,0 +1,29 @@
+# 환경변수와 인증 키
+.env
+.env.*
+!.env.example
+*.json.key
+*service-account*.json
+*credentials*.json
+
+# 사용자 실제 운영 데이터와 리포트 (개인 데이터 커밋 방지)
+data/weekly_metrics.csv
+data/posts.csv
+data/judgment.json
+data/review_input.json
+data/status.json
+inbox/*
+!inbox/.gitkeep
+reports/*.html
+!reports/.gitkeep
+
+# Python 캐시와 가상환경
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# OS 생성 파일
+.DS_Store
+Thumbs.db

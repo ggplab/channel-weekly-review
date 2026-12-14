@@ -1,0 +1,248 @@
+{
+  "_note": "8개 채널 주간 성과 수집 및 판정 선언형 설정. 각 채널은 선행 지표(lead) 1개, 진단 지표(diag) 1개, 결과 지표(result, 선택) 1개로 구성한다.",
+  "weeks": 12,
+  "spike_z_threshold": 3.5,
+  "spike_min_points": 6,
+  "channels": [
+    {
+      "id": "website",
+      "name": "웹페이지",
+      "enabled": true,
+      "collection_mode": "api",
+      "collection_hint": "GA4 및 Search Console API 또는 inbox/website/ CSV 드롭",
+      "weekly_goal": 2,
+      "chart_note": "검색 클릭은 Search Console 집계 지연(2~3일) 때문에 주 끝 2일 전 기준 7일 창으로 맞출 수 있습니다.",
+      "lead": {
+        "id": "search_clicks",
+        "name": "검색 클릭",
+        "kind": "count",
+        "min_change": 15,
+        "fmt": "int"
+      },
+      "diag": {
+        "id": "sessions",
+        "name": "전체 세션",
+        "kind": "count",
+        "min_change": 60,
+        "fmt": "int"
+      },
+      "result": {
+        "id": "inquiries",
+        "name": "문의 및 신청",
+        "kind": "tally",
+        "min_change": 1,
+        "fmt": "cases"
+      }
+    },
+    {
+      "id": "youtube",
+      "name": "유튜브",
+      "enabled": true,
+      "collection_mode": "api",
+      "collection_hint": "YouTube Data API 또는 Studio CSV 드롭 (inbox/youtube/)",
+      "weekly_goal": 1,
+      "chart_note": "선행 지표는 조회 1천 회당 구독자 순증이며, 진단 지표는 주간 조회수입니다.",
+      "lead": {
+        "id": "sub_per_1k",
+        "name": "조회 1천 회당 구독 순증",
+        "kind": "rate",
+        "min_change": 0.5,
+        "fmt": "ratio2"
+      },
+      "diag": {
+        "id": "views",
+        "name": "주간 조회수",
+        "kind": "count",
+        "min_change": 500,
+        "fmt": "int"
+      },
+      "result": {
+        "id": "desc_clicks",
+        "name": "설명란 링크 클릭",
+        "kind": "tally",
+        "min_change": 5,
+        "fmt": "int"
+      }
+    },
+    {
+      "id": "naver_blog",
+      "name": "네이버 블로그",
+      "enabled": true,
+      "collection_mode": "export",
+      "collection_hint": "크리에이터 어드바이저 CSV 또는 XLSX 드롭 (inbox/naver_blog/)",
+      "weekly_goal": 2,
+      "chart_note": "검색 유입 조회수를 선행 지표로 두고 전체 조회수 변동을 함께 진단합니다.",
+      "lead": {
+        "id": "search_views",
+        "name": "검색 유입 조회수",
+        "kind": "count",
+        "min_change": 100,
+        "fmt": "int"
+      },
+      "diag": {
+        "id": "total_views",
+        "name": "전체 조회수",
+        "kind": "count",
+        "min_change": 200,
+        "fmt": "int"
+      },
+      "result": {
+        "id": "neighbor_adds",
+        "name": "이웃 순증",
+        "kind": "tally",
+        "min_change": 5,
+        "fmt": "signed"
+      }
+    },
+    {
+      "id": "brunch",
+      "name": "브런치",
+      "enabled": true,
+      "collection_mode": "manual",
+      "collection_hint": "공식 API 및 내보내기 부재, 통계 캡처나 복붙을 Claude Code로 CSV 정리",
+      "weekly_goal": 1,
+      "chart_note": "브런치는 공식 내보내기가 없어 주간 통계 화면 캡처나 복붙을 prompts/screenshot-to-csv.md 로 CSV에 적재합니다.",
+      "lead": {
+        "id": "sub_per_1k",
+        "name": "조회 1천 회당 구독자 순증",
+        "kind": "rate",
+        "min_change": 0.4,
+        "fmt": "ratio2"
+      },
+      "diag": {
+        "id": "views",
+        "name": "주간 조회수",
+        "kind": "count",
+        "min_change": 200,
+        "fmt": "int"
+      },
+      "result": {
+        "id": "proposals",
+        "name": "제안 및 문의",
+        "kind": "tally",
+        "min_change": 1,
+        "fmt": "cases"
+      }
+    },
+    {
+      "id": "naver_premium",
+      "name": "네이버 프리미엄콘텐츠",
+      "enabled": true,
+      "collection_mode": "export",
+      "collection_hint": "스튜디오 통계 CSV 드롭 (inbox/naver_premium/) 또는 주간 간편 입력",
+      "weekly_goal": 1,
+      "chart_note": "유료 구독 순증을 선행 지표로 두고 주간 정산 예정액은 결과 지표로 기록합니다.",
+      "lead": {
+        "id": "paid_sub_net",
+        "name": "유료 구독 순증",
+        "kind": "count",
+        "min_change": 2,
+        "fmt": "signed"
+      },
+      "diag": {
+        "id": "article_views",
+        "name": "콘텐츠 조회수",
+        "kind": "count",
+        "min_change": 80,
+        "fmt": "int"
+      },
+      "result": {
+        "id": "revenue_krw",
+        "name": "주간 정산 예정액",
+        "kind": "tally",
+        "min_change": 10000,
+        "fmt": "krw"
+      }
+    },
+    {
+      "id": "instagram",
+      "name": "인스타그램",
+      "enabled": true,
+      "collection_mode": "api",
+      "collection_hint": "Meta Graph API 또는 인사이트 CSV 드롭 (inbox/instagram/)",
+      "weekly_goal": 3,
+      "chart_note": "도달 1천 회당 팔로우 순증으로 콘텐츠의 신규 팬 전환 효율을 점검합니다.",
+      "lead": {
+        "id": "follow_per_1k",
+        "name": "도달 1천 회당 팔로우 순증",
+        "kind": "rate",
+        "min_change": 0.5,
+        "fmt": "ratio2"
+      },
+      "diag": {
+        "id": "reach",
+        "name": "주간 도달 계정 수",
+        "kind": "count",
+        "min_change": 400,
+        "fmt": "int"
+      },
+      "result": {
+        "id": "profile_link_clicks",
+        "name": "프로필 링크 클릭",
+        "kind": "tally",
+        "min_change": 5,
+        "fmt": "int"
+      }
+    },
+    {
+      "id": "linkedin",
+      "name": "링크드인",
+      "enabled": true,
+      "collection_mode": "export",
+      "collection_hint": "Creator Analytics 7일 .xlsx 파일을 inbox/linkedin/ 에 드롭",
+      "weekly_goal": 2,
+      "chart_note": "Creator Analytics 7일 .xlsx 요약 파일을 inbox/linkedin/ 에 넣으면 표준 라이브러리 파서가 자동 적재합니다.",
+      "lead": {
+        "id": "follow_per_1k",
+        "name": "노출 1천 회당 팔로워 순증",
+        "kind": "rate",
+        "min_change": 0.4,
+        "fmt": "ratio2"
+      },
+      "diag": {
+        "id": "impressions",
+        "name": "주간 노출수",
+        "kind": "count",
+        "min_change": 500,
+        "fmt": "int"
+      },
+      "result": {
+        "id": "engagements",
+        "name": "주간 참여 수",
+        "kind": "tally",
+        "min_change": 20,
+        "fmt": "int"
+      }
+    },
+    {
+      "id": "tistory",
+      "name": "티스토리",
+      "enabled": true,
+      "collection_mode": "export",
+      "collection_hint": "GA4 연동 또는 티스토리 통계 CSV 드롭 (inbox/tistory/)",
+      "weekly_goal": 2,
+      "chart_note": "검색 유입 방문수를 선행 지표로 두고 주간 광고 수익을 결과 지표로 함께 추적합니다.",
+      "lead": {
+        "id": "search_views",
+        "name": "검색 유입 방문수",
+        "kind": "count",
+        "min_change": 80,
+        "fmt": "int"
+      },
+      "diag": {
+        "id": "total_views",
+        "name": "전체 방문수",
+        "kind": "count",
+        "min_change": 150,
+        "fmt": "int"
+      },
+      "result": {
+        "id": "ad_revenue_krw",
+        "name": "주간 광고 수익",
+        "kind": "tally",
+        "min_change": 5000,
+        "fmt": "krw"
+      }
+    }
+  ]
+}

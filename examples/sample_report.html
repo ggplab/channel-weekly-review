@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026-12-14 주간 채널 회고 (데모)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.min.css">
+<style>
+  :root{
+    --accent:#2B4AC6;
+    --accent-dark:#203AA6;
+    --accent-light:#6588E8;
+    --tint:#EDF2FF;
+    --tint-border:#C9D8FF;
+    --bg:#FFFFFF;
+    --ground:#F2F4F6;
+    --fg:#191F28;
+    --g600:#4E5968;
+    --g400:#8B95A1;
+    --g200:#F2F4F6;
+    --border:#E5E8EB;
+    --ok-bg:#E5F8EF;
+    --ok-fg:#04875A;
+    --warn-bg:#FFF4E0;
+    --warn-fg:#B45F06;
+    --bad-bg:#FFEEEE;
+    --bad-fg:#E5303E;
+    --grass-ok:#2B4AC6;
+    --grass-part:#9DB4F5;
+    --grass-miss:#FFD6D9;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:var(--ground);
+    color:var(--fg);
+    font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    font-size:15px;
+    line-height:1.58;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none}
+  .page{
+    max-width:1220px;
+    margin:0 auto;
+    padding:28px clamp(16px,3.2vw,36px) 52px;
+  }
+  /* 헤더 */
+  .top-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    flex-wrap:wrap;
+    gap:12px;
+    margin-bottom:18px;
+  }
+  .kicker{
+    font-size:12px;
+    font-weight:700;
+    color:var(--accent);
+    letter-spacing:.04em;
+    text-transform:uppercase;
+  }
+  .top-header h1{
+    margin:4px 0 0;
+    font-size:clamp(22px,2.4vw,28px);
+    font-weight:800;
+    letter-spacing:-.025em;
+    line-height:1.25;
+  }
+  .meta-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    background:var(--bg);
+    border:1px solid var(--border);
+    border-radius:999px;
+    padding:6px 14px;
+    font-size:12.5px;
+    color:var(--g600);
+    font-variant-numeric:tabular-nums;
+  }
+  .meta-badge b{color:var(--fg)}
+
+  /* 공통 패널 */
+  .pn{
+    background:var(--bg);
+    border-radius:20px;
+    padding:22px 24px;
+    box-shadow:0 1px 2px rgba(25,31,40,.04);
+    min-width:0;
+  }
+  .sec-label{
+    font-size:12px;
+    font-weight:700;
+    color:var(--g600);
+    letter-spacing:.02em;
+    margin:0 0 12px;
+  }
+  .sec-title{
+    font-size:20px;
+    font-weight:800;
+    letter-spacing:-.02em;
+    margin:28px 2px 14px;
+    color:var(--fg);
+  }
+
+  /* 상태 칩 */
+  .chip{
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+    font-size:12px;
+    font-weight:700;
+    padding:2px 10px;
+    border-radius:999px;
+    white-space:nowrap;
+    font-variant-numeric:tabular-nums;
+  }
+  .chip.up{background:var(--ok-bg);color:var(--ok-fg)}
+  .chip.down{background:var(--bad-bg);color:var(--bad-fg)}
+  .chip.flat,.chip.count{background:var(--g200);color:var(--g600)}
+  .chip.unk{background:var(--warn-bg);color:var(--warn-fg)}
+  .mode-badge{
+    display:inline-flex;
+    align-items:center;
+    font-size:11px;
+    font-weight:600;
+    padding:2px 8px;
+    border-radius:6px;
+    background:var(--tint);
+    color:var(--accent-dark);
+    white-space:nowrap;
+  }
+
+  /* 1. 핵심 요약 대시보드 */
+  .db{
+    display:grid;
+    grid-template-columns:minmax(0,360px) minmax(0,1fr);
+    gap:20px;
+    align-items:start;
+    margin-bottom:20px;
+  }
+  @media (max-width:920px){.db{grid-template-columns:1fr}}
+  .db-left{display:grid;gap:20px}
+  .db-right{display:grid;gap:20px;min-width:0}
+  .headline-txt{
+    margin:0;
+    font-size:21px;
+    font-weight:800;
+    letter-spacing:-.02em;
+    line-height:1.42;
+    color:var(--fg);
+    word-break:keep-all;
+  }
+  .one-box{
+    margin:14px 0 0;
+    padding:12px 14px;
+    background:var(--tint);
+    border:1px solid var(--tint-border);
+    border-radius:14px;
+    font-size:13.5px;
+    line-height:1.55;
+    color:var(--fg);
+  }
+  .one-box b{
+    display:block;
+    font-size:11.5px;
+    color:var(--accent-dark);
+    margin-bottom:3px;
+  }
+  .stat-strip{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:8px;
+    margin-top:16px;
+  }
+  .stat-pill{
+    border-radius:14px;
+    padding:10px 8px;
+    text-align:center;
+    font-variant-numeric:tabular-nums;
+  }
+  .stat-pill b{display:block;font-size:22px;font-weight:800;line-height:1.15}
+  .stat-pill span{font-size:11.5px;font-weight:600}
+  .stat-pill.up{background:var(--ok-bg);color:var(--ok-fg)}
+  .stat-pill.flat{background:var(--g200);color:var(--g600)}
+  .stat-pill.down{background:var(--bad-bg);color:var(--bad-fg)}
+  .stat-pill.unk{background:var(--warn-bg);color:var(--warn-fg)}
+
+  /* 이번 주 발행 요약 */
+  .promise-summary{display:grid;gap:8px}
+  .promise-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    padding:6px 0;
+    border-bottom:1px solid var(--border);
+    font-size:13px;
+  }
+  .promise-row:last-child{border-bottom:0;padding-bottom:0}
+  .promise-badge{
+    font-size:11.5px;
+    font-weight:700;
+    padding:2px 8px;
+    border-radius:6px;
+    font-variant-numeric:tabular-nums;
+    white-space:nowrap;
+  }
+  .promise-badge.ok{background:var(--ok-bg);color:var(--ok-fg)}
+  .promise-badge.part{background:var(--tint);color:var(--accent-dark)}
+  .promise-badge.miss{background:var(--bad-bg);color:var(--bad-fg)}
+
+  /* 12주 발행 약속 잔디 */
+  .gw{overflow-x:auto}
+  .grass{
+    display:grid;
+    grid-template-columns:minmax(116px,auto) repeat(12,minmax(18px,1fr)) auto;
+    gap:6px 5px;
+    align-items:center;
+    font-size:12px;
+  }
+  .grass .nm{font-weight:600;white-space:nowrap;padding-right:6px;color:var(--fg)}
+  .grass .wk{font-size:10.5px;color:var(--g400);text-align:center;font-variant-numeric:tabular-nums}
+  .grass .c{height:22px;border-radius:6px;background:var(--g200)}
+  .grass .c.ok{background:var(--grass-ok)}
+  .grass .c.part{background:var(--grass-part)}
+  .grass .c.miss{background:var(--grass-miss)}
+  .grass .c.now{outline:2px solid var(--fg);outline-offset:1px}
+  .grass .tl{white-space:nowrap;padding-left:6px;color:var(--g600);font-size:11.5px;font-weight:600;font-variant-numeric:tabular-nums}
+  .grass-lg{
+    display:flex;
+    flex-wrap:wrap;
+    gap:14px;
+    margin-top:12px;
+    font-size:12px;
+    color:var(--g600);
+  }
+  .grass-lg span{display:inline-flex;align-items:center;gap:5px}
+  .grass-lg i{display:inline-block;width:11px;height:11px;border-radius:3px}
+
+  /* 8채널 빠른 요약 카드 */
+  .quick-grid{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:10px;
+  }
+  @media (max-width:740px){.quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .qcard{
+    display:grid;
+    gap:4px;
+    background:var(--g200);
+    border-radius:14px;
+    padding:12px 13px;
+    transition:transform .12s ease,background .12s ease;
+  }
+  .qcard:hover{background:var(--tint);transform:translateY(-1px)}
+  .qcard .qh{display:flex;justify-content:space-between;align-items:center;gap:4px}
+  .qcard .qn{font-size:12.5px;font-weight:700;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .qcard .qv{font-size:20px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--fg)}
+  .qcard .qv.unk{color:var(--warn-fg);font-size:16px}
+  .qcard .qk{font-size:11px;color:var(--g600);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* 2. 종합 검토 4줄 */
+  .vd4{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:12px;
+  }
+  @media (max-width:980px){.vd4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:560px){.vd4{grid-template-columns:1fr}}
+  .vd4>div{
+    background:var(--g200);
+    border-radius:14px;
+    padding:15px 16px;
+    font-size:14px;
+    line-height:1.6;
+    color:var(--fg);
+    word-break:keep-all;
+  }
+  .vd4 b{display:block;font-size:12px;font-weight:800;margin-bottom:5px}
+  .vd4 .vg b{color:var(--ok-fg)}
+  .vd4 .vb b{color:var(--bad-fg)}
+  .vd4 .vu b{color:var(--warn-fg)}
+  .vd4 .vo{background:var(--tint);border:1px solid var(--tint-border)}
+  .vd4 .vo b{color:var(--accent-dark)}
+
+  /* 3. 채널별 2패널 차트 카드 */
+  .chs{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:20px;
+    align-items:start;
+  }
+  @media (max-width:880px){.chs{grid-template-columns:1fr}}
+  .ch{display:grid;gap:14px}
+  .ch-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+  .ch-h-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .ch-h h3{margin:0;font-size:18px;font-weight:800;letter-spacing:-.015em;color:var(--fg)}
+  .hero .k{font-size:12px;color:var(--g600);font-weight:600}
+  .hero .v{
+    font-size:30px;
+    font-weight:800;
+    letter-spacing:-.025em;
+    font-variant-numeric:tabular-nums;
+    line-height:1.2;
+    color:var(--fg);
+    margin:2px 0;
+  }
+  .hero .v.unk{color:var(--warn-fg);font-size:24px}
+  .note{font-size:12.5px;color:var(--g600);margin:0;line-height:1.5}
+
+  /* 인라인 2패널 SVG 차트 */
+  .lg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--g600)}
+  .lg span{display:inline-flex;align-items:center;gap:6px}
+  .lg i{display:inline-block;width:14px;height:2.5px;background:var(--accent);border-radius:1px}
+  .lg i.b{width:9px;height:11px;background:var(--tint-border);border-radius:3px 3px 0 0}
+  .lg i.s{width:11px;height:11px;background:var(--warn-bg);border:1px solid var(--warn-fg);border-radius:3px}
+  svg.cht{width:100%;height:auto;display:block}
+  svg.cht .tk{fill:var(--g400);font-size:10.5px;font-family:inherit}
+  svg.cht .plbl{fill:var(--g600);font-size:10px;font-weight:700;font-family:inherit}
+  svg.cht .tv{fill:var(--fg);font-size:11px;font-weight:700;font-family:inherit;paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round}
+  svg.cht .grid{stroke:var(--border);stroke-width:1}
+  svg.cht .band{fill:var(--warn-bg)}
+  svg.cht .ar{fill:var(--accent);opacity:.09}
+  svg.cht .ln{stroke:var(--accent);stroke-width:2;fill:none;stroke-linejoin:round;stroke-linecap:round}
+  svg.cht .pt{fill:var(--accent)}
+  svg.cht .pt.last{stroke:var(--bg);stroke-width:2}
+  svg.cht .bar{fill:var(--tint-border)}
+  svg.cht .bar.last{fill:var(--accent)}
+  svg.cht .bar.neg{fill:var(--bad-bg)}
+  svg.cht .bar.neg.last{fill:var(--bad-fg)}
+  svg.cht .sb{fill:var(--warn-fg)}
+  svg.cht .sn{fill:var(--bg);font-size:10px;font-weight:800;font-family:inherit}
+
+  /* 튄 주 콜아웃 */
+  .evs{display:grid;gap:8px;list-style:none;margin:0;padding:0}
+  .ev{background:var(--g200);border-radius:14px;padding:12px 14px;display:grid;gap:6px;font-size:13.5px}
+  .ev .eh{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px;color:var(--g600)}
+  .ev .no{
+    display:inline-grid;
+    place-items:center;
+    width:18px;
+    height:18px;
+    border-radius:50%;
+    background:var(--warn-fg);
+    color:var(--bg);
+    font-size:11px;
+    font-weight:800;
+  }
+  .ev .eh b{color:var(--fg);font-weight:700}
+  .ev .tag{
+    background:var(--bg);
+    border-radius:999px;
+    padding:1px 8px;
+    font-size:11.5px;
+    font-weight:600;
+    color:var(--fg);
+    font-variant-numeric:tabular-nums;
+  }
+  .ev p{margin:0;line-height:1.55}
+  .ev .none{color:var(--warn-fg);font-weight:700}
+
+  /* 지표 행 */
+  .mrs{display:grid}
+  .mr{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto auto auto;
+    gap:2px 10px;
+    align-items:center;
+    padding:9px 0;
+    border-bottom:1px solid var(--border);
+  }
+  .mr:last-child{border-bottom:0;padding-bottom:0}
+  .mr .n{font-size:13.5px;font-weight:600;min-width:0}
+  .mr .n i{font-style:normal;font-size:10.5px;font-weight:700;color:var(--accent);background:var(--tint);padding:1px 6px;border-radius:5px;margin-left:6px}
+  .mr .p{font-size:12px;color:var(--g400);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .mr .v{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;text-align:right;min-width:56px;white-space:nowrap}
+  .mr .s{grid-column:1/-1;font-size:12px;color:var(--g600)}
+
+  /* 접힌 부록과 표 */
+  details.sub-fold{margin:0;border:0;padding:0}
+  details.sub-fold>summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--g600);list-style:none}
+  details.sub-fold>summary::-webkit-details-marker{display:none}
+  details.sub-fold>summary::before{content:"▸ ";color:var(--accent)}
+  details.sub-fold[open]>summary::before{content:"▾ "}
+  details.appx{
+    margin-top:20px;
+    background:var(--bg);
+    border-radius:20px;
+    padding:18px 24px;
+    box-shadow:0 1px 2px rgba(25,31,40,.04);
+  }
+  details.appx>summary{
+    cursor:pointer;
+    font-size:15px;
+    font-weight:800;
+    color:var(--fg);
+  }
+  .appx-body{margin-top:16px;display:grid;gap:20px}
+  .tw{overflow-x:auto;max-width:100%}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
+  th,td{border-bottom:1px solid var(--border);padding:7px 9px;text-align:left;white-space:nowrap}
+  thead th{color:var(--g600);font-weight:700;background:var(--g200)}
+  td.num{text-align:right;font-variant-numeric:tabular-nums}
+  td.sp{background:var(--warn-bg);font-weight:700}
+  ul.rules-list{margin:8px 0 0;padding-left:18px;font-size:13.5px;color:var(--g600);display:grid;gap:5px}
+
+  footer{
+    margin-top:36px;
+    padding-top:16px;
+    border-top:1px solid var(--border);
+    font-size:12px;
+    color:var(--g600);
+    display:flex;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top-header"><div><div class="kicker">DEMO REPORT</div><h1>2026-12-14 주간 채널 회고 (데모)</h1></div><div class="meta-badge"><span>대상 주</span><b>2026-12-07~2026-12-13</b><span>채널</span><b>8개</b></div></header><section class="db" id="dashboard"><div class="db-left"><div class="pn"><p class="sec-label">핵심 요약 (12/7~12/13)</p><p class="headline-txt">웹페이지, 유튜브, 네이버 프리미엄콘텐츠, 링크드인 4개 채널이 상승했고, 인스타그램은 발행량 감소와 함께 하강했습니다.</p><div class="one-box"><b>이번 주 한 가지</b>월요일 오전에 브런치 주간 통계 화면을 캡처해 CSV에 적재하고, 인스타그램 주 3회 발행 리듬을 회복하세요.</div><div class="stat-strip"><div class="stat-pill up"><b>4</b><span>상승</span></div><div class="stat-pill flat"><b>2</b><span>유지</span></div><div class="stat-pill down"><b>1</b><span>하강</span></div><div class="stat-pill unk"><b>1</b><span>미확인</span></div></div></div><div class="pn"><p class="sec-label">이번 주 발행 약속 (7/8 달성)</p><div class="promise-summary"><div class="promise-row"><span>웹페이지</span><span class="promise-badge ok">달성 (2/2편)</span></div><div class="promise-row"><span>유튜브</span><span class="promise-badge ok">달성 (1/1편)</span></div><div class="promise-row"><span>네이버 블로그</span><span class="promise-badge ok">달성 (2/2편)</span></div><div class="promise-row"><span>브런치</span><span class="promise-badge ok">달성 (1/1편)</span></div><div class="promise-row"><span>네이버 프리미엄콘텐츠</span><span class="promise-badge ok">달성 (2/1편)</span></div><div class="promise-row"><span>인스타그램</span><span class="promise-badge part">진행 (1/3편)</span></div><div class="promise-row"><span>링크드인</span><span class="promise-badge ok">달성 (2/2편)</span></div><div class="promise-row"><span>티스토리</span><span class="promise-badge ok">달성 (2/2편)</span></div></div></div></div><div class="db-right"><div class="pn"><p class="sec-label">12주 발행 약속 잔디</p><div class="gw"><div class="grass"><span></span><span class="wk">9/21</span><span class="wk">9/28</span><span class="wk">10/5</span><span class="wk">10/12</span><span class="wk">10/19</span><span class="wk">10/26</span><span class="wk">11/2</span><span class="wk">11/9</span><span class="wk">11/16</span><span class="wk">11/23</span><span class="wk">11/30</span><span class="wk">12/7</span><span></span><span class="nm">웹페이지</span><span class="c ok" title="웹페이지 9/21 주 2편 (목표 2편)"></span><span class="c ok" title="웹페이지 9/28 주 2편 (목표 2편)"></span><span class="c part" title="웹페이지 10/5 주 1편 (목표 2편)"></span><span class="c ok" title="웹페이지 10/12 주 2편 (목표 2편)"></span><span class="c ok" title="웹페이지 10/19 주 2편 (목표 2편)"></span><span class="c ok" title="웹페이지 10/26 주 2편 (목표 2편)"></span><span class="c ok" title="웹페이지 11/2 주 2편 (목표 2편)"></span><span class="c ok" title="웹페이지 11/9 주 3편 (목표 2편)"></span><span class="c ok" title="웹페이지 11/16 주 2편 (목표 2편)"></span><span class="c ok" title="웹페이지 11/23 주 2편 (목표 2편)"></span><span class="c ok" title="웹페이지 11/30 주 2편 (목표 2편)"></span><span class="c ok now" title="웹페이지 12/7 주 2편 (목표 2편)"></span><span class="tl">11/12</span><span class="nm">유튜브</span><span class="c ok" title="유튜브 9/21 주 1편 (목표 1편)"></span><span class="c ok" title="유튜브 9/28 주 1편 (목표 1편)"></span><span class="c miss" title="유튜브 10/5 주 0편 (목표 1편)"></span><span class="c ok" title="유튜브 10/12 주 1편 (목표 1편)"></span><span class="c ok" title="유튜브 10/19 주 1편 (목표 1편)"></span><span class="c ok" title="유튜브 10/26 주 2편 (목표 1편)"></span><span class="c ok" title="유튜브 11/2 주 1편 (목표 1편)"></span><span class="c ok" title="유튜브 11/9 주 1편 (목표 1편)"></span><span class="c ok" title="유튜브 11/16 주 1편 (목표 1편)"></span><span class="c miss" title="유튜브 11/23 주 0편 (목표 1편)"></span><span class="c ok" title="유튜브 11/30 주 1편 (목표 1편)"></span><span class="c ok now" title="유튜브 12/7 주 1편 (목표 1편)"></span><span class="tl">10/12</span><span class="nm">네이버 블로그</span><span class="c ok" title="네이버 블로그 9/21 주 2편 (목표 2편)"></span><span class="c ok" title="네이버 블로그 9/28 주 2편 (목표 2편)"></span><span class="c part" title="네이버 블로그 10/5 주 1편 (목표 2편)"></span><span class="c ok" title="네이버 블로그 10/12 주 2편 (목표 2편)"></span><span class="c ok" title="네이버 블로그 10/19 주 2편 (목표 2편)"></span><span class="c ok" title="네이버 블로그 10/26 주 2편 (목표 2편)"></span><span class="c ok" title="네이버 블로그 11/2 주 2편 (목표 2편)"></span><span class="c ok" title="네이버 블로그 11/9 주 2편 (목표 2편)"></span><span class="c ok" title="네이버 블로그 11/16 주 3편 (목표 2편)"></span><span class="c ok" title="네이버 블로그 11/23 주 2편 (목표 2편)"></span><span class="c ok" title="네이버 블로그 11/30 주 2편 (목표 2편)"></span><span class="c ok now" title="네이버 블로그 12/7 주 2편 (목표 2편)"></span><span class="tl">11/12</span><span class="nm">브런치</span><span class="c ok" title="브런치 9/21 주 1편 (목표 1편)"></span><span class="c ok" title="브런치 9/28 주 1편 (목표 1편)"></span><span class="c miss" title="브런치 10/5 주 0편 (목표 1편)"></span><span class="c miss" title="브런치 10/12 주 0편 (목표 1편)"></span><span class="c ok" title="브런치 10/19 주 1편 (목표 1편)"></span><span class="c ok" title="브런치 10/26 주 1편 (목표 1편)"></span><span class="c ok" title="브런치 11/2 주 1편 (목표 1편)"></span><span class="c ok" title="브런치 11/9 주 1편 (목표 1편)"></span><span class="c ok" title="브런치 11/16 주 1편 (목표 1편)"></span><span class="c ok" title="브런치 11/23 주 1편 (목표 1편)"></span><span class="c ok" title="브런치 11/30 주 1편 (목표 1편)"></span><span class="c ok now" title="브런치 12/7 주 1편 (목표 1편)"></span><span class="tl">10/12</span><span class="nm">네이버 프리미엄콘텐츠</span><span class="c ok" title="네이버 프리미엄콘텐츠 9/21 주 1편 (목표 1편)"></span><span class="c ok" title="네이버 프리미엄콘텐츠 9/28 주 1편 (목표 1편)"></span><span class="c ok" title="네이버 프리미엄콘텐츠 10/5 주 1편 (목표 1편)"></span><span class="c ok" title="네이버 프리미엄콘텐츠 10/12 주 1편 (목표 1편)"></span><span class="c ok" title="네이버 프리미엄콘텐츠 10/19 주 1편 (목표 1편)"></span><span class="c ok" title="네이버 프리미엄콘텐츠 10/26 주 1편 (목표 1편)"></span><span class="c ok" title="네이버 프리미엄콘텐츠 11/2 주 1편 (목표 1편)"></span><span class="c ok" title="네이버 프리미엄콘텐츠 11/9 주 1편 (목표 1편)"></span><span class="c ok" title="네이버 프리미엄콘텐츠 11/16 주 1편 (목표 1편)"></span><span class="c ok" title="네이버 프리미엄콘텐츠 11/23 주 1편 (목표 1편)"></span><span class="c ok" title="네이버 프리미엄콘텐츠 11/30 주 1편 (목표 1편)"></span><span class="c ok now" title="네이버 프리미엄콘텐츠 12/7 주 2편 (목표 1편)"></span><span class="tl">12/12</span><span class="nm">인스타그램</span><span class="c ok" title="인스타그램 9/21 주 3편 (목표 3편)"></span><span class="c ok" title="인스타그램 9/28 주 3편 (목표 3편)"></span><span class="c part" title="인스타그램 10/5 주 2편 (목표 3편)"></span><span class="c ok" title="인스타그램 10/12 주 3편 (목표 3편)"></span><span class="c ok" title="인스타그램 10/19 주 3편 (목표 3편)"></span><span class="c ok" title="인스타그램 10/26 주 3편 (목표 3편)"></span><span class="c ok" title="인스타그램 11/2 주 4편 (목표 3편)"></span><span class="c ok" title="인스타그램 11/9 주 3편 (목표 3편)"></span><span class="c ok" title="인스타그램 11/16 주 3편 (목표 3편)"></span><span class="c part" title="인스타그램 11/23 주 2편 (목표 3편)"></span><span class="c ok" title="인스타그램 11/30 주 3편 (목표 3편)"></span><span class="c part now" title="인스타그램 12/7 주 1편 (목표 3편)"></span><span class="tl">9/12</span><span class="nm">링크드인</span><span class="c ok" title="링크드인 9/21 주 2편 (목표 2편)"></span><span class="c ok" title="링크드인 9/28 주 2편 (목표 2편)"></span><span class="c part" title="링크드인 10/5 주 1편 (목표 2편)"></span><span class="c ok" title="링크드인 10/12 주 2편 (목표 2편)"></span><span class="c ok" title="링크드인 10/19 주 2편 (목표 2편)"></span><span class="c ok" title="링크드인 10/26 주 2편 (목표 2편)"></span><span class="c ok" title="링크드인 11/2 주 2편 (목표 2편)"></span><span class="c ok" title="링크드인 11/9 주 2편 (목표 2편)"></span><span class="c ok" title="링크드인 11/16 주 2편 (목표 2편)"></span><span class="c ok" title="링크드인 11/23 주 3편 (목표 2편)"></span><span class="c ok" title="링크드인 11/30 주 2편 (목표 2편)"></span><span class="c ok now" title="링크드인 12/7 주 2편 (목표 2편)"></span><span class="tl">11/12</span><span class="nm">티스토리</span><span class="c ok" title="티스토리 9/21 주 2편 (목표 2편)"></span><span class="c ok" title="티스토리 9/28 주 2편 (목표 2편)"></span><span class="c part" title="티스토리 10/5 주 1편 (목표 2편)"></span><span class="c ok" title="티스토리 10/12 주 2편 (목표 2편)"></span><span class="c part" title="티스토리 10/19 주 1편 (목표 2편)"></span><span class="c ok" title="티스토리 10/26 주 2편 (목표 2편)"></span><span class="c ok" title="티스토리 11/2 주 2편 (목표 2편)"></span><span class="c ok" title="티스토리 11/9 주 2편 (목표 2편)"></span><span class="c ok" title="티스토리 11/16 주 2편 (목표 2편)"></span><span class="c ok" title="티스토리 11/23 주 2편 (목표 2편)"></span><span class="c ok" title="티스토리 11/30 주 2편 (목표 2편)"></span><span class="c ok now" title="티스토리 12/7 주 2편 (목표 2편)"></span><span class="tl">10/12</span></div></div><div class="grass-lg"><span><i style="background:var(--grass-ok)"></i>목표 달성</span><span><i style="background:var(--grass-part)"></i>일부 발행</span><span><i style="background:var(--grass-miss)"></i>미발행</span></div></div><div class="pn"><p class="sec-label">8개 채널 선행 지표 한눈에 보기</p><div class="quick-grid"><a class="qcard" href="#ch-website"><div class="qh"><span class="qn">웹페이지</span><span class="chip up">▲ 상승</span></div><div class="qv">265</div><div class="qk">검색 클릭</div></a><a class="qcard" href="#ch-youtube"><div class="qh"><span class="qn">유튜브</span><span class="chip up">▲ 상승</span></div><div class="qv">5.40</div><div class="qk">조회 1천 회당 구독 순증</div></a><a class="qcard" href="#ch-naver_blog"><div class="qh"><span class="qn">네이버 블로그</span><span class="chip flat">유지</span></div><div class="qv">1,040</div><div class="qk">검색 유입 조회수</div></a><a class="qcard" href="#ch-brunch"><div class="qh"><span class="qn">브런치</span><span class="chip unk">미확인</span></div><div class="qv unk">미확인</div><div class="qk">조회 1천 회당 구독자 순증</div></a><a class="qcard" href="#ch-naver_premium"><div class="qh"><span class="qn">네이버 프리미엄콘텐츠</span><span class="chip up">▲ 상승</span></div><div class="qv">+9</div><div class="qk">유료 구독 순증</div></a><a class="qcard" href="#ch-instagram"><div class="qh"><span class="qn">인스타그램</span><span class="chip down">▼ 하강</span></div><div class="qv">2.10</div><div class="qk">도달 1천 회당 팔로우 순증</div></a><a class="qcard" href="#ch-linkedin"><div class="qh"><span class="qn">링크드인</span><span class="chip up">▲ 상승</span></div><div class="qv">3.60</div><div class="qk">노출 1천 회당 팔로워 순증</div></a><a class="qcard" href="#ch-tistory"><div class="qh"><span class="qn">티스토리</span><span class="chip flat">유지</span></div><div class="qv">670</div><div class="qk">검색 유입 방문수</div></a></div></div></div></section><section class="pn" id="verdict"><p class="sec-label">종합 검토 4줄</p><div class="vd4"><div class="vg"><b>잘된 것</b>웹페이지 검색 클릭(265, 전주 210), 유튜브 조회 1천 회당 구독 순증(5.40, 전주 4.10), 네이버 프리미엄콘텐츠 유료 구독 순증(9, 전주 5), 링크드인 노출 1천 회당 팔로워 순증(3.60, 전주 2.50)이 모두 최소 변화폭 이상 상승했습니다.</div><div class="vb"><b>나빠진 것</b>인스타그램 도달 1천 회당 팔로우 순증이 2.10(전주 3.30)으로 하강했습니다. 같은 주 발행 편수가 목표 3편에서 1편으로 줄어든 점과 도달 하락(3,400)이 함께 나타났습니다.</div><div class="vu"><b>아직 모르는 것</b>브런치는 이번 주(12/7~12/13) 통계 화면 캡처가 아직 입력되지 않아 선행 지표와 진단 지표 모두 미확인 상태입니다.</div><div class="vo"><b>이번 주 한 가지</b>월요일 오전에 브런치 주간 통계 화면을 캡처해 CSV에 적재하고, 인스타그램 주 3회 발행 리듬을 회복하세요.</div></div></section><section id="channels"><h2 class="sec-title">채널별 12주 추이 (선행 지표 + 진단 지표)</h2><div class="chs"><article class="pn ch" id="ch-website"><div class="ch-h"><div class="ch-h-left"><h3>웹페이지</h3><span class="mode-badge">API</span></div><span class="chip up">▲ 상승</span></div><div class="hero"><div class="k">검색 클릭 (선행 기준 지표)</div><div class="v">265</div><p class="note">전주 210, 집계 창 12/7~12/13</p></div><div class="lg"><span><i></i>선행: 검색 클릭</span><span><i class="b"></i>진단: 전체 세션</span><span><i class="s"></i>튄 주</span></div><svg class="cht" viewBox="0 0 420 226" role="img" aria-label="웹페이지 12주 추이, 위 패널 선행 지표 검색 클릭, 아래 패널 진단 지표 전체 세션" data-panels="2" data-dual-axis="false"><rect class="band" x="244.7" y="24" width="31.7" height="172" rx="6"/><circle class="sb" cx="260.5" cy="12" r="8.5"/><text class="sn" x="260.5" y="15.5" text-anchor="middle">1</text><text class="plbl" x="10.0" y="33.0" text-anchor="start">선행: 검색 클릭</text><text class="plbl" x="10.0" y="133.0" text-anchor="start">진단: 전체 세션</text><line class="grid" x1="8" x2="412" y1="114" y2="114"/><path class="ar" d="M24.8,87.9 L58.5,86.8 L92.2,87.4 L125.8,85.5 L159.5,84.8 L193.2,83.6 L226.8,84.3 L260.5,53.1 L294.2,81.6 L327.8,82.7 L361.5,80.8 L395.2,72.1 L395.2,114.0 L24.8,114.0 Z"/><path class="ln" d="M24.8,87.9 L58.5,86.8 L92.2,87.4 L125.8,85.5 L159.5,84.8 L193.2,83.6 L226.8,84.3 L260.5,53.1 L294.2,81.6 L327.8,82.7 L361.5,80.8 L395.2,72.1"/><circle class="pt" cx="24.8" cy="87.9" r="2.5"><title>9/21 주 165</title></circle><circle class="pt" cx="58.5" cy="86.8" r="2.5"><title>9/28 주 172</title></circle><circle class="pt" cx="92.2" cy="87.4" r="2.5"><title>10/5 주 168</title></circle><circle class="pt" cx="125.8" cy="85.5" r="2.5"><title>10/12 주 180</title></circle><circle class="pt" cx="159.5" cy="84.8" r="2.5"><title>10/19 주 185</title></circle><circle class="pt" cx="193.2" cy="83.6" r="2.5"><title>10/26 주 192</title></circle><circle class="pt" cx="226.8" cy="84.3" r="2.5"><title>11/2 주 188</title></circle><circle class="pt" cx="260.5" cy="53.1" r="2.5"><title>11/9 주 385</title></circle><circle class="pt" cx="294.2" cy="81.6" r="2.5"><title>11/16 주 205</title></circle><circle class="pt" cx="327.8" cy="82.7" r="2.5"><title>11/23 주 198</title></circle><circle class="pt" cx="361.5" cy="80.8" r="2.5"><title>11/30 주 210</title></circle><circle class="pt last" cx="395.2" cy="72.1" r="4.2"><title>12/7 주 265</title></circle><text class="tv" x="260.5" y="45.1" text-anchor="middle">385</text><text class="tv" x="411.0" y="64.1" text-anchor="end">265</text><line class="grid" x1="8" x2="412" y1="196.0" y2="196.0"/><path class="bar" d="M15.4,196.0 V175.1 Q15.4,171.1 19.4,171.1 H30.3 Q34.3,171.1 34.3,175.1 V196.0 Z"><title>9/21 주 890</title></path><path class="bar" d="M49.1,196.0 V174.6 Q49.1,170.6 53.1,170.6 H63.9 Q67.9,170.6 67.9,174.6 V196.0 Z"><title>9/28 주 910</title></path><path class="bar" d="M82.7,196.0 V175.4 Q82.7,171.4 86.7,171.4 H97.6 Q101.6,171.4 101.6,175.4 V196.0 Z"><title>10/5 주 880</title></path><path class="bar" d="M116.4,196.0 V173.7 Q116.4,169.7 120.4,169.7 H131.3 Q135.3,169.7 135.3,173.7 V196.0 Z"><title>10/12 주 940</title></path><path class="bar" d="M150.1,196.0 V173.2 Q150.1,169.2 154.1,169.2 H164.9 Q168.9,169.2 168.9,173.2 V196.0 Z"><title>10/19 주 960</title></path><path class="bar" d="M183.7,196.0 V171.8 Q183.7,167.8 187.7,167.8 H198.6 Q202.6,167.8 202.6,171.8 V196.0 Z"><title>10/26 주 1,010</title></path><path class="bar" d="M217.4,196.0 V172.6 Q217.4,168.6 221.4,168.6 H232.3 Q236.3,168.6 236.3,172.6 V196.0 Z"><title>11/2 주 980</title></path><path class="bar" d="M251.1,196.0 V148.0 Q251.1,144.0 255.1,144.0 H265.9 Q269.9,144.0 269.9,148.0 V196.0 Z"><title>11/9 주 1,860</title></path><text class="tv" x="260.5" y="140.0" text-anchor="middle">1,860</text><path class="bar" d="M284.7,196.0 V169.5 Q284.7,165.5 288.7,165.5 H299.6 Q303.6,165.5 303.6,169.5 V196.0 Z"><title>11/16 주 1,090</title></path><path class="bar" d="M318.4,196.0 V170.9 Q318.4,166.9 322.4,166.9 H333.3 Q337.3,166.9 337.3,170.9 V196.0 Z"><title>11/23 주 1,040</title></path><path class="bar" d="M352.1,196.0 V168.7 Q352.1,164.7 356.1,164.7 H366.9 Q370.9,164.7 370.9,168.7 V196.0 Z"><title>11/30 주 1,120</title></path><path class="bar last" d="M385.7,196.0 V162.5 Q385.7,158.5 389.7,158.5 H400.6 Q404.6,158.5 404.6,162.5 V196.0 Z"><title>12/7 주 1,340</title></path><text class="tv" x="411.0" y="154.5" text-anchor="end">1,340</text><text class="tk" x="24.8" y="218.0" text-anchor="middle">9/21</text><text class="tk" x="125.8" y="218.0" text-anchor="middle">10/12</text><text class="tk" x="226.8" y="218.0" text-anchor="middle">11/2</text><text class="tk" x="327.8" y="218.0" text-anchor="middle">11/23</text><text class="tk" x="395.2" y="218.0" text-anchor="middle">12/7</text></svg><p class="note">검색 클릭은 Search Console 집계 지연(2~3일) 때문에 주 끝 2일 전 기준 7일 창으로 맞출 수 있습니다.</p><ol class="evs"><li class="ev"><div class="eh"><span class="no">1</span><b>11/9~11/15 주</b><span class="tag">검색 클릭 385, 12주 중앙값 190 ▲</span><span class="tag">전체 세션 1,860, 12주 중앙값 995 ▲</span></div><p>11월 11일 발행한 주간 지표 대시보드 설계 가이드가 검색 키워드 1페이지에 진입하며 조회 1,420회를 기록했습니다. (출처: posts.csv)</p></li></ol><div class="mrs"><div class="mr"><span class="n">검색 클릭<i>선행</i></span><span class="p">전주 210</span><b class="v">265</b><span class="chip up">▲ 상승</span></div><div class="mr"><span class="n">전체 세션<i>진단</i></span><span class="p">전주 1,120</span><b class="v">1,340</b><span class="chip up">▲ 상승</span></div><div class="mr"><span class="n">문의 및 신청<i>결과</i></span><span class="p">전주 3건</span><b class="v">4건</b><span class="chip count">건수</span></div></div><details class="sub-fold"><summary>12주 수치표 펼치기</summary><div class="tw"><table><thead><tr><th>지표</th><th>9/21</th><th>9/28</th><th>10/5</th><th>10/12</th><th>10/19</th><th>10/26</th><th>11/2</th><th>11/9</th><th>11/16</th><th>11/23</th><th>11/30</th><th>12/7</th></tr></thead><tbody><tr><th>검색 클릭</th><td class="num">165</td><td class="num">172</td><td class="num">168</td><td class="num">180</td><td class="num">185</td><td class="num">192</td><td class="num">188</td><td class="num sp">385</td><td class="num">205</td><td class="num">198</td><td class="num">210</td><td class="num">265</td></tr><tr><th>전체 세션</th><td class="num">890</td><td class="num">910</td><td class="num">880</td><td class="num">940</td><td class="num">960</td><td class="num">1,010</td><td class="num">980</td><td class="num sp">1,860</td><td class="num">1,090</td><td class="num">1,040</td><td class="num">1,120</td><td class="num">1,340</td></tr><tr><th>문의 및 신청</th><td class="num">1건</td><td class="num">2건</td><td class="num">1건</td><td class="num">2건</td><td class="num">2건</td><td class="num">3건</td><td class="num">2건</td><td class="num">6건</td><td class="num">3건</td><td class="num">2건</td><td class="num">3건</td><td class="num">4건</td></tr></tbody></table></div></details></article><article class="pn ch" id="ch-youtube"><div class="ch-h"><div class="ch-h-left"><h3>유튜브</h3><span class="mode-badge">API</span></div><span class="chip up">▲ 상승</span></div><div class="hero"><div class="k">조회 1천 회당 구독 순증 (선행 기준 지표)</div><div class="v">5.40</div><p class="note">전주 4.10, 집계 창 12/7~12/13</p></div><div class="lg"><span><i></i>선행: 조회 1천 회당 구독 순증</span><span><i class="b"></i>진단: 주간 조회수</span><span><i class="s"></i>튄 주</span></div><svg class="cht" viewBox="0 0 420 226" role="img" aria-label="유튜브 12주 추이, 위 패널 선행 지표 조회 1천 회당 구독 순증, 아래 패널 진단 지표 주간 조회수" data-panels="2" data-dual-axis="false"><rect class="band" x="177.3" y="24" width="31.7" height="172" rx="6"/><circle class="sb" cx="193.2" cy="12" r="8.5"/><text class="sn" x="193.2" y="15.5" text-anchor="middle">1</text><rect class="band" x="379.3" y="24" width="31.7" height="172" rx="6"/><circle class="sb" cx="395.2" cy="12" r="8.5"/><text class="sn" x="395.2" y="15.5" text-anchor="middle">2</text><text class="plbl" x="10.0" y="33.0" text-anchor="start">선행: 조회 1천 회당 구독 순증</text><text class="plbl" x="10.0" y="133.0" text-anchor="start">진단: 주간 조회수</text><line class="grid" x1="8" x2="412" y1="114" y2="114"/><path class="ar" d="M24.8,84.4 L58.5,82.7 L92.2,85.2 L125.8,81.1 L159.5,81.9 L193.2,53.1 L226.8,80.3 L260.5,81.9 L294.2,79.5 L327.8,81.1 L361.5,80.3 L395.2,69.6 L395.2,114.0 L24.8,114.0 Z"/><path class="ln" d="M24.8,84.4 L58.5,82.7 L92.2,85.2 L125.8,81.1 L159.5,81.9 L193.2,53.1 L226.8,80.3 L260.5,81.9 L294.2,79.5 L327.8,81.1 L361.5,80.3 L395.2,69.6"/><circle class="pt" cx="24.8" cy="84.4" r="2.5"><title>9/21 주 3.60</title></circle><circle class="pt" cx="58.5" cy="82.7" r="2.5"><title>9/28 주 3.80</title></circle><circle class="pt" cx="92.2" cy="85.2" r="2.5"><title>10/5 주 3.50</title></circle><circle class="pt" cx="125.8" cy="81.1" r="2.5"><title>10/12 주 4.00</title></circle><circle class="pt" cx="159.5" cy="81.9" r="2.5"><title>10/19 주 3.90</title></circle><circle class="pt" cx="193.2" cy="53.1" r="2.5"><title>10/26 주 7.40</title></circle><circle class="pt" cx="226.8" cy="80.3" r="2.5"><title>11/2 주 4.10</title></circle><circle class="pt" cx="260.5" cy="81.9" r="2.5"><title>11/9 주 3.90</title></circle><circle class="pt" cx="294.2" cy="79.5" r="2.5"><title>11/16 주 4.20</title></circle><circle class="pt" cx="327.8" cy="81.1" r="2.5"><title>11/23 주 4.00</title></circle><circle class="pt" cx="361.5" cy="80.3" r="2.5"><title>11/30 주 4.10</title></circle><circle class="pt last" cx="395.2" cy="69.6" r="4.2"><title>12/7 주 5.40</title></circle><text class="tv" x="193.2" y="45.1" text-anchor="middle">7.40</text><text class="tv" x="411.0" y="61.6" text-anchor="end">5.40</text><line class="grid" x1="8" x2="412" y1="196.0" y2="196.0"/><path class="bar" d="M15.4,196.0 V187.0 Q15.4,183.0 19.4,183.0 H30.3 Q34.3,183.0 34.3,187.0 V196.0 Z"><title>9/21 주 2,400</title></path><path class="bar" d="M49.1,196.0 V185.6 Q49.1,181.6 53.1,181.6 H63.9 Q67.9,181.6 67.9,185.6 V196.0 Z"><title>9/28 주 2,650</title></path><path class="bar" d="M82.7,196.0 V187.5 Q82.7,183.5 86.7,183.5 H97.6 Q101.6,183.5 101.6,187.5 V196.0 Z"><title>10/5 주 2,300</title></path><path class="bar" d="M116.4,196.0 V184.6 Q116.4,180.6 120.4,180.6 H131.3 Q135.3,180.6 135.3,184.6 V196.0 Z"><title>10/12 주 2,850</title></path><path class="bar" d="M150.1,196.0 V185.4 Q150.1,181.4 154.1,181.4 H164.9 Q168.9,181.4 168.9,185.4 V196.0 Z"><title>10/19 주 2,700</title></path><path class="bar" d="M183.7,196.0 V148.0 Q183.7,144.0 187.7,144.0 H198.6 Q202.6,144.0 202.6,148.0 V196.0 Z"><title>10/26 주 9,600</title></path><text class="tv" x="193.2" y="140.0" text-anchor="middle">9,600</text><path class="bar" d="M217.4,196.0 V183.2 Q217.4,179.2 221.4,179.2 H232.3 Q236.3,179.2 236.3,183.2 V196.0 Z"><title>11/2 주 3,100</title></path><path class="bar" d="M251.1,196.0 V184.0 Q251.1,180.0 255.1,180.0 H265.9 Q269.9,180.0 269.9,184.0 V196.0 Z"><title>11/9 주 2,950</title></path><path class="bar" d="M284.7,196.0 V182.7 Q284.7,178.7 288.7,178.7 H299.6 Q303.6,178.7 303.6,182.7 V196.0 Z"><title>11/16 주 3,200</title></path><path class="bar" d="M318.4,196.0 V183.5 Q318.4,179.5 322.4,179.5 H333.3 Q337.3,179.5 337.3,183.5 V196.0 Z"><title>11/23 주 3,050</title></path><path class="bar" d="M352.1,196.0 V182.1 Q352.1,178.1 356.1,178.1 H366.9 Q370.9,178.1 370.9,182.1 V196.0 Z"><title>11/30 주 3,300</title></path><path class="bar last" d="M385.7,196.0 V175.9 Q385.7,171.9 389.7,171.9 H400.6 Q404.6,171.9 404.6,175.9 V196.0 Z"><title>12/7 주 4,450</title></path><text class="tv" x="411.0" y="167.9" text-anchor="end">4,450</text><text class="tk" x="24.8" y="218.0" text-anchor="middle">9/21</text><text class="tk" x="125.8" y="218.0" text-anchor="middle">10/12</text><text class="tk" x="226.8" y="218.0" text-anchor="middle">11/2</text><text class="tk" x="327.8" y="218.0" text-anchor="middle">11/23</text><text class="tk" x="395.2" y="218.0" text-anchor="middle">12/7</text></svg><p class="note">선행 지표는 조회 1천 회당 구독자 순증이며, 진단 지표는 주간 조회수입니다.</p><ol class="evs"><li class="ev"><div class="eh"><span class="no">1</span><b>10/26~11/1 주</b><span class="tag">조회 1천 회당 구독 순증 7.40, 12주 중앙값 4.00 ▲</span><span class="tag">주간 조회수 9,600, 12주 중앙값 3,000 ▲</span></div><p>10월 28일 공개한 파이썬 성과 리포트 20분 실습 영상이 추천 유입을 타며 조회 7,800회와 반응 412건을 만들었습니다. (출처: posts.csv)</p></li><li class="ev"><div class="eh"><span class="no">2</span><b>12/7~12/13 주</b><span class="tag">조회 1천 회당 구독 순증 5.40, 12주 중앙값 4.00 ▲</span></div><p>12월 10일 공개한 링크드인 엑셀 통계 분석 영상이 조회 3,600회와 반응 195건을 기록하며 구독 전환을 이끌었습니다. (출처: posts.csv)</p></li></ol><div class="mrs"><div class="mr"><span class="n">조회 1천 회당 구독 순증<i>선행</i></span><span class="p">전주 4.10</span><b class="v">5.40</b><span class="chip up">▲ 상승</span></div><div class="mr"><span class="n">주간 조회수<i>진단</i></span><span class="p">전주 3,300</span><b class="v">4,450</b><span class="chip up">▲ 상승</span></div><div class="mr"><span class="n">설명란 링크 클릭<i>결과</i></span><span class="p">전주 22</span><b class="v">35</b><span class="chip count">건수</span></div></div><details class="sub-fold"><summary>12주 수치표 펼치기</summary><div class="tw"><table><thead><tr><th>지표</th><th>9/21</th><th>9/28</th><th>10/5</th><th>10/12</th><th>10/19</th><th>10/26</th><th>11/2</th><th>11/9</th><th>11/16</th><th>11/23</th><th>11/30</th><th>12/7</th></tr></thead><tbody><tr><th>조회 1천 회당 구독 순증</th><td class="num">3.60</td><td class="num">3.80</td><td class="num">3.50</td><td class="num">4.00</td><td class="num">3.90</td><td class="num sp">7.40</td><td class="num">4.10</td><td class="num">3.90</td><td class="num">4.20</td><td class="num">4.00</td><td class="num">4.10</td><td class="num sp">5.40</td></tr><tr><th>주간 조회수</th><td class="num">2,400</td><td class="num">2,650</td><td class="num">2,300</td><td class="num">2,850</td><td class="num">2,700</td><td class="num sp">9,600</td><td class="num">3,100</td><td class="num">2,950</td><td class="num">3,200</td><td class="num">3,050</td><td class="num">3,300</td><td class="num">4,450</td></tr><tr><th>설명란 링크 클릭</th><td class="num">12</td><td class="num">14</td><td class="num">11</td><td class="num">16</td><td class="num">15</td><td class="num">64</td><td class="num">20</td><td class="num">18</td><td class="num">21</td><td class="num">19</td><td class="num">22</td><td class="num">35</td></tr></tbody></table></div></details></article><article class="pn ch" id="ch-naver_blog"><div class="ch-h"><div class="ch-h-left"><h3>네이버 블로그</h3><span class="mode-badge">파일 드롭</span></div><span class="chip flat">유지</span></div><div class="hero"><div class="k">검색 유입 조회수 (선행 기준 지표)</div><div class="v">1,040</div><p class="note">전주 990, 집계 창 12/7~12/13</p></div><div class="lg"><span><i></i>선행: 검색 유입 조회수</span><span><i class="b"></i>진단: 전체 조회수</span><span><i class="s"></i>튄 주</span></div><svg class="cht" viewBox="0 0 420 226" role="img" aria-label="네이버 블로그 12주 추이, 위 패널 선행 지표 검색 유입 조회수, 아래 패널 진단 지표 전체 조회수" data-panels="2" data-dual-axis="false"><rect class="band" x="278.3" y="24" width="31.7" height="172" rx="6"/><circle class="sb" cx="294.2" cy="12" r="8.5"/><text class="sn" x="294.2" y="15.5" text-anchor="middle">1</text><text class="plbl" x="10.0" y="33.0" text-anchor="start">선행: 검색 유입 조회수</text><text class="plbl" x="10.0" y="133.0" text-anchor="start">진단: 전체 조회수</text><line class="grid" x1="8" x2="412" y1="114" y2="114"/><path class="ar" d="M24.8,86.9 L58.5,86.0 L92.2,87.3 L125.8,85.4 L159.5,84.5 L193.2,85.1 L226.8,84.8 L260.5,83.9 L294.2,53.1 L327.8,83.0 L361.5,83.6 L395.2,82.0 L395.2,114.0 L24.8,114.0 Z"/><path class="ln" d="M24.8,86.9 L58.5,86.0 L92.2,87.3 L125.8,85.4 L159.5,84.5 L193.2,85.1 L226.8,84.8 L260.5,83.9 L294.2,53.1 L327.8,83.0 L361.5,83.6 L395.2,82.0"/><circle class="pt" cx="24.8" cy="86.9" r="2.5"><title>9/21 주 880</title></circle><circle class="pt" cx="58.5" cy="86.0" r="2.5"><title>9/28 주 910</title></circle><circle class="pt" cx="92.2" cy="87.3" r="2.5"><title>10/5 주 870</title></circle><circle class="pt" cx="125.8" cy="85.4" r="2.5"><title>10/12 주 930</title></circle><circle class="pt" cx="159.5" cy="84.5" r="2.5"><title>10/19 주 960</title></circle><circle class="pt" cx="193.2" cy="85.1" r="2.5"><title>10/26 주 940</title></circle><circle class="pt" cx="226.8" cy="84.8" r="2.5"><title>11/2 주 950</title></circle><circle class="pt" cx="260.5" cy="83.9" r="2.5"><title>11/9 주 980</title></circle><circle class="pt" cx="294.2" cy="53.1" r="2.5"><title>11/16 주 1,980</title></circle><circle class="pt" cx="327.8" cy="83.0" r="2.5"><title>11/23 주 1,010</title></circle><circle class="pt" cx="361.5" cy="83.6" r="2.5"><title>11/30 주 990</title></circle><circle class="pt last" cx="395.2" cy="82.0" r="4.2"><title>12/7 주 1,040</title></circle><text class="tv" x="294.2" y="45.1" text-anchor="middle">1,980</text><text class="tv" x="411.0" y="74.0" text-anchor="end">1,040</text><line class="grid" x1="8" x2="412" y1="196.0" y2="196.0"/><path class="bar" d="M15.4,196.0 V176.9 Q15.4,172.9 19.4,172.9 H30.3 Q34.3,172.9 34.3,176.9 V196.0 Z"><title>9/21 주 1,520</title></path><path class="bar" d="M49.1,196.0 V176.0 Q49.1,172.0 53.1,172.0 H63.9 Q67.9,172.0 67.9,176.0 V196.0 Z"><title>9/28 주 1,580</title></path><path class="bar" d="M82.7,196.0 V177.3 Q82.7,173.3 86.7,173.3 H97.6 Q101.6,173.3 101.6,177.3 V196.0 Z"><title>10/5 주 1,490</title></path><path class="bar" d="M116.4,196.0 V175.5 Q116.4,171.5 120.4,171.5 H131.3 Q135.3,171.5 135.3,175.5 V196.0 Z"><title>10/12 주 1,610</title></path><path class="bar" d="M150.1,196.0 V174.9 Q150.1,170.9 154.1,170.9 H164.9 Q168.9,170.9 168.9,174.9 V196.0 Z"><title>10/19 주 1,650</title></path><path class="bar" d="M183.7,196.0 V175.7 Q183.7,171.7 187.7,171.7 H198.6 Q202.6,171.7 202.6,175.7 V196.0 Z"><title>10/26 주 1,600</title></path><path class="bar" d="M217.4,196.0 V175.2 Q217.4,171.2 221.4,171.2 H232.3 Q236.3,171.2 236.3,175.2 V196.0 Z"><title>11/2 주 1,630</title></path><path class="bar" d="M251.1,196.0 V174.2 Q251.1,170.2 255.1,170.2 H265.9 Q269.9,170.2 269.9,174.2 V196.0 Z"><title>11/9 주 1,700</title></path><path class="bar" d="M284.7,196.0 V148.0 Q284.7,144.0 288.7,144.0 H299.6 Q303.6,144.0 303.6,148.0 V196.0 Z"><title>11/16 주 3,420</title></path><text class="tv" x="294.2" y="140.0" text-anchor="middle">3,420</text><path class="bar" d="M318.4,196.0 V173.5 Q318.4,169.5 322.4,169.5 H333.3 Q337.3,169.5 337.3,173.5 V196.0 Z"><title>11/23 주 1,740</title></path><path class="bar" d="M352.1,196.0 V174.3 Q352.1,170.3 356.1,170.3 H366.9 Q370.9,170.3 370.9,174.3 V196.0 Z"><title>11/30 주 1,690</title></path><path class="bar last" d="M385.7,196.0 V172.9 Q385.7,168.9 389.7,168.9 H400.6 Q404.6,168.9 404.6,172.9 V196.0 Z"><title>12/7 주 1,780</title></path><text class="tv" x="411.0" y="164.9" text-anchor="end">1,780</text><text class="tk" x="24.8" y="218.0" text-anchor="middle">9/21</text><text class="tk" x="125.8" y="218.0" text-anchor="middle">10/12</text><text class="tk" x="226.8" y="218.0" text-anchor="middle">11/2</text><text class="tk" x="327.8" y="218.0" text-anchor="middle">11/23</text><text class="tk" x="395.2" y="218.0" text-anchor="middle">12/7</text></svg><p class="note">검색 유입 조회수를 선행 지표로 두고 전체 조회수 변동을 함께 진단합니다.</p><ol class="evs"><li class="ev"><div class="eh"><span class="no">1</span><b>11/16~11/22 주</b><span class="tag">검색 유입 조회수 1,980, 12주 중앙값 955 ▲</span><span class="tag">전체 조회수 3,420, 12주 중앙값 1,640 ▲</span></div><p>11월 18일 발행한 주간 회고 체크리스트 공유 글이 네이버 홈 피드에 노출되어 조회 2,650회를 기록했습니다. (출처: posts.csv)</p></li></ol><div class="mrs"><div class="mr"><span class="n">검색 유입 조회수<i>선행</i></span><span class="p">전주 990</span><b class="v">1,040</b><span class="chip flat">유지</span></div><div class="mr"><span class="n">전체 조회수<i>진단</i></span><span class="p">전주 1,690</span><b class="v">1,780</b><span class="chip flat">유지</span></div><div class="mr"><span class="n">이웃 순증<i>결과</i></span><span class="p">전주 +14</span><b class="v">+17</b><span class="chip count">건수</span></div></div><details class="sub-fold"><summary>12주 수치표 펼치기</summary><div class="tw"><table><thead><tr><th>지표</th><th>9/21</th><th>9/28</th><th>10/5</th><th>10/12</th><th>10/19</th><th>10/26</th><th>11/2</th><th>11/9</th><th>11/16</th><th>11/23</th><th>11/30</th><th>12/7</th></tr></thead><tbody><tr><th>검색 유입 조회수</th><td class="num">880</td><td class="num">910</td><td class="num">870</td><td class="num">930</td><td class="num">960</td><td class="num">940</td><td class="num">950</td><td class="num">980</td><td class="num sp">1,980</td><td class="num">1,010</td><td class="num">990</td><td class="num">1,040</td></tr><tr><th>전체 조회수</th><td class="num">1,520</td><td class="num">1,580</td><td class="num">1,490</td><td class="num">1,610</td><td class="num">1,650</td><td class="num">1,600</td><td class="num">1,630</td><td class="num">1,700</td><td class="num sp">3,420</td><td class="num">1,740</td><td class="num">1,690</td><td class="num">1,780</td></tr><tr><th>이웃 순증</th><td class="num">+9</td><td class="num">+11</td><td class="num">+8</td><td class="num">+12</td><td class="num">+14</td><td class="num">+10</td><td class="num">+13</td><td class="num">+15</td><td class="num">+42</td><td class="num">+16</td><td class="num">+14</td><td class="num">+17</td></tr></tbody></table></div></details></article><article class="pn ch" id="ch-brunch"><div class="ch-h"><div class="ch-h-left"><h3>브런치</h3><span class="mode-badge">캡처/수기</span></div><span class="chip unk">미확인</span></div><div class="hero"><div class="k">조회 1천 회당 구독자 순증 (선행 기준 지표)</div><div class="v unk">미확인</div><p class="note">집계 창 12/7~12/13, 이번 주 수집 값 없음</p></div><div class="lg"><span><i></i>선행: 조회 1천 회당 구독자 순증</span><span><i class="b"></i>진단: 주간 조회수</span></div><svg class="cht" viewBox="0 0 420 226" role="img" aria-label="브런치 12주 추이, 위 패널 선행 지표 조회 1천 회당 구독자 순증, 아래 패널 진단 지표 주간 조회수" data-panels="2" data-dual-axis="false"><text class="plbl" x="10.0" y="33.0" text-anchor="start">선행: 조회 1천 회당 구독자 순증</text><text class="plbl" x="10.0" y="133.0" text-anchor="start">진단: 주간 조회수</text><line class="grid" x1="8" x2="412" y1="114" y2="114"/><path class="ar" d="M24.8,66.7 L58.5,62.1 L92.2,68.9 L92.2,114.0 L24.8,114.0 Z"/><path class="ln" d="M24.8,66.7 L58.5,62.1 L92.2,68.9"/><path class="ar" d="M159.5,59.9 L193.2,64.4 L226.8,55.4 L260.5,57.6 L294.2,62.1 L327.8,53.1 L361.5,57.6 L361.5,114.0 L159.5,114.0 Z"/><path class="ln" d="M159.5,59.9 L193.2,64.4 L226.8,55.4 L260.5,57.6 L294.2,62.1 L327.8,53.1 L361.5,57.6"/><circle class="pt" cx="24.8" cy="66.7" r="2.5"><title>9/21 주 2.10</title></circle><circle class="pt" cx="58.5" cy="62.1" r="2.5"><title>9/28 주 2.30</title></circle><circle class="pt" cx="92.2" cy="68.9" r="2.5"><title>10/5 주 2.00</title></circle><circle class="pt" cx="159.5" cy="59.9" r="2.5"><title>10/19 주 2.40</title></circle><circle class="pt" cx="193.2" cy="64.4" r="2.5"><title>10/26 주 2.20</title></circle><circle class="pt" cx="226.8" cy="55.4" r="2.5"><title>11/2 주 2.60</title></circle><circle class="pt" cx="260.5" cy="57.6" r="2.5"><title>11/9 주 2.50</title></circle><circle class="pt" cx="294.2" cy="62.1" r="2.5"><title>11/16 주 2.30</title></circle><circle class="pt" cx="327.8" cy="53.1" r="2.5"><title>11/23 주 2.70</title></circle><circle class="pt" cx="361.5" cy="57.6" r="2.5"><title>11/30 주 2.50</title></circle><line class="grid" x1="8" x2="412" y1="196.0" y2="196.0"/><path class="bar" d="M15.4,196.0 V159.4 Q15.4,155.4 19.4,155.4 H30.3 Q34.3,155.4 34.3,159.4 V196.0 Z"><title>9/21 주 1,420</title></path><path class="bar" d="M49.1,196.0 V155.7 Q49.1,151.7 53.1,151.7 H63.9 Q67.9,151.7 67.9,155.7 V196.0 Z"><title>9/28 주 1,550</title></path><path class="bar" d="M82.7,196.0 V160.6 Q82.7,156.6 86.7,156.6 H97.6 Q101.6,156.6 101.6,160.6 V196.0 Z"><title>10/5 주 1,380</title></path><path class="bar" d="M150.1,196.0 V152.0 Q150.1,148.0 154.1,148.0 H164.9 Q168.9,148.0 168.9,152.0 V196.0 Z"><title>10/19 주 1,680</title></path><path class="bar" d="M183.7,196.0 V154.6 Q183.7,150.6 187.7,150.6 H198.6 Q202.6,150.6 202.6,154.6 V196.0 Z"><title>10/26 주 1,590</title></path><path class="bar" d="M217.4,196.0 V150.3 Q217.4,146.3 221.4,146.3 H232.3 Q236.3,146.3 236.3,150.3 V196.0 Z"><title>11/2 주 1,740</title></path><path class="bar" d="M251.1,196.0 V151.7 Q251.1,147.7 255.1,147.7 H265.9 Q269.9,147.7 269.9,151.7 V196.0 Z"><title>11/9 주 1,690</title></path><path class="bar" d="M284.7,196.0 V154.0 Q284.7,150.0 288.7,150.0 H299.6 Q303.6,150.0 303.6,154.0 V196.0 Z"><title>11/16 주 1,610</title></path><path class="bar" d="M318.4,196.0 V148.0 Q318.4,144.0 322.4,144.0 H333.3 Q337.3,144.0 337.3,148.0 V196.0 Z"><title>11/23 주 1,820</title></path><path class="bar" d="M352.1,196.0 V150.0 Q352.1,146.0 356.1,146.0 H366.9 Q370.9,146.0 370.9,150.0 V196.0 Z"><title>11/30 주 1,750</title></path><text class="tk" x="24.8" y="218.0" text-anchor="middle">9/21</text><text class="tk" x="125.8" y="218.0" text-anchor="middle">10/12</text><text class="tk" x="226.8" y="218.0" text-anchor="middle">11/2</text><text class="tk" x="327.8" y="218.0" text-anchor="middle">11/23</text><text class="tk" x="395.2" y="218.0" text-anchor="middle">12/7</text></svg><p class="note">브런치는 공식 내보내기가 없어 주간 통계 화면 캡처나 복붙을 prompts/screenshot-to-csv.md 로 CSV에 적재합니다.</p><div class="mrs"><div class="mr"><span class="n">조회 1천 회당 구독자 순증<i>선행</i></span><span class="p">전주 2.50</span><b class="v">미확인</b><span class="chip unk">미확인</span><span class="s">이번 주 수집 값 없음</span></div><div class="mr"><span class="n">주간 조회수<i>진단</i></span><span class="p">전주 1,750</span><b class="v">미확인</b><span class="chip unk">미확인</span><span class="s">이번 주 수집 값 없음</span></div><div class="mr"><span class="n">제안 및 문의<i>결과</i></span><span class="p">전주 1건</span><b class="v">미확인</b><span class="chip unk">미확인</span><span class="s">이번 주 수집 값 없음</span></div></div><details class="sub-fold"><summary>12주 수치표 펼치기</summary><div class="tw"><table><thead><tr><th>지표</th><th>9/21</th><th>9/28</th><th>10/5</th><th>10/12</th><th>10/19</th><th>10/26</th><th>11/2</th><th>11/9</th><th>11/16</th><th>11/23</th><th>11/30</th><th>12/7</th></tr></thead><tbody><tr><th>조회 1천 회당 구독자 순증</th><td class="num">2.10</td><td class="num">2.30</td><td class="num">2.00</td><td class="num">없음</td><td class="num">2.40</td><td class="num">2.20</td><td class="num">2.60</td><td class="num">2.50</td><td class="num">2.30</td><td class="num">2.70</td><td class="num">2.50</td><td class="num">없음</td></tr><tr><th>주간 조회수</th><td class="num">1,420</td><td class="num">1,550</td><td class="num">1,380</td><td class="num">없음</td><td class="num">1,680</td><td class="num">1,590</td><td class="num">1,740</td><td class="num">1,690</td><td class="num">1,610</td><td class="num">1,820</td><td class="num">1,750</td><td class="num">없음</td></tr><tr><th>제안 및 문의</th><td class="num">0건</td><td class="num">1건</td><td class="num">0건</td><td class="num">없음</td><td class="num">1건</td><td class="num">0건</td><td class="num">1건</td><td class="num">1건</td><td class="num">0건</td><td class="num">2건</td><td class="num">1건</td><td class="num">없음</td></tr></tbody></table></div></details></article><article class="pn ch" id="ch-naver_premium"><div class="ch-h"><div class="ch-h-left"><h3>네이버 프리미엄콘텐츠</h3><span class="mode-badge">파일 드롭</span></div><span class="chip up">▲ 상승</span></div><div class="hero"><div class="k">유료 구독 순증 (선행 기준 지표)</div><div class="v">+9</div><p class="note">전주 +5, 집계 창 12/7~12/13</p></div><div class="lg"><span><i></i>선행: 유료 구독 순증</span><span><i class="b"></i>진단: 콘텐츠 조회수</span></div><svg class="cht" viewBox="0 0 420 226" role="img" aria-label="네이버 프리미엄콘텐츠 12주 추이, 위 패널 선행 지표 유료 구독 순증, 아래 패널 진단 지표 콘텐츠 조회수" data-panels="2" data-dual-axis="false"><text class="plbl" x="10.0" y="33.0" text-anchor="start">선행: 유료 구독 순증</text><text class="plbl" x="10.0" y="133.0" text-anchor="start">진단: 콘텐츠 조회수</text><line class="grid" x1="8" x2="412" y1="114" y2="114"/><path class="ar" d="M24.8,93.7 L58.5,86.9 L92.2,93.7 L125.8,80.2 L159.5,86.9 L193.2,80.2 L226.8,86.9 L260.5,73.4 L294.2,80.2 L327.8,73.4 L361.5,80.2 L395.2,53.1 L395.2,114.0 L24.8,114.0 Z"/><path class="ln" d="M24.8,93.7 L58.5,86.9 L92.2,93.7 L125.8,80.2 L159.5,86.9 L193.2,80.2 L226.8,86.9 L260.5,73.4 L294.2,80.2 L327.8,73.4 L361.5,80.2 L395.2,53.1"/><circle class="pt" cx="24.8" cy="93.7" r="2.5"><title>9/21 주 +3</title></circle><circle class="pt" cx="58.5" cy="86.9" r="2.5"><title>9/28 주 +4</title></circle><circle class="pt" cx="92.2" cy="93.7" r="2.5"><title>10/5 주 +3</title></circle><circle class="pt" cx="125.8" cy="80.2" r="2.5"><title>10/12 주 +5</title></circle><circle class="pt" cx="159.5" cy="86.9" r="2.5"><title>10/19 주 +4</title></circle><circle class="pt" cx="193.2" cy="80.2" r="2.5"><title>10/26 주 +5</title></circle><circle class="pt" cx="226.8" cy="86.9" r="2.5"><title>11/2 주 +4</title></circle><circle class="pt" cx="260.5" cy="73.4" r="2.5"><title>11/9 주 +6</title></circle><circle class="pt" cx="294.2" cy="80.2" r="2.5"><title>11/16 주 +5</title></circle><circle class="pt" cx="327.8" cy="73.4" r="2.5"><title>11/23 주 +6</title></circle><circle class="pt" cx="361.5" cy="80.2" r="2.5"><title>11/30 주 +5</title></circle><circle class="pt last" cx="395.2" cy="53.1" r="4.2"><title>12/7 주 +9</title></circle><text class="tv" x="411.0" y="45.1" text-anchor="end">+9</text><line class="grid" x1="8" x2="412" y1="196.0" y2="196.0"/><path class="bar" d="M15.4,196.0 V174.0 Q15.4,170.0 19.4,170.0 H30.3 Q34.3,170.0 34.3,174.0 V196.0 Z"><title>9/21 주 310</title></path><path class="bar" d="M49.1,196.0 V171.5 Q49.1,167.5 53.1,167.5 H63.9 Q67.9,167.5 67.9,171.5 V196.0 Z"><title>9/28 주 340</title></path><path class="bar" d="M82.7,196.0 V173.2 Q82.7,169.2 86.7,169.2 H97.6 Q101.6,169.2 101.6,173.2 V196.0 Z"><title>10/5 주 320</title></path><path class="bar" d="M116.4,196.0 V167.3 Q116.4,163.3 120.4,163.3 H131.3 Q135.3,163.3 135.3,167.3 V196.0 Z"><title>10/12 주 390</title></path><path class="bar" d="M150.1,196.0 V169.0 Q150.1,165.0 154.1,165.0 H164.9 Q168.9,165.0 168.9,169.0 V196.0 Z"><title>10/19 주 370</title></path><path class="bar" d="M183.7,196.0 V165.6 Q183.7,161.6 187.7,161.6 H198.6 Q202.6,161.6 202.6,165.6 V196.0 Z"><title>10/26 주 410</title></path><path class="bar" d="M217.4,196.0 V166.9 Q217.4,162.9 221.4,162.9 H232.3 Q236.3,162.9 236.3,166.9 V196.0 Z"><title>11/2 주 395</title></path><path class="bar" d="M251.1,196.0 V161.4 Q251.1,157.4 255.1,157.4 H265.9 Q269.9,157.4 269.9,161.4 V196.0 Z"><title>11/9 주 460</title></path><path class="bar" d="M284.7,196.0 V163.1 Q284.7,159.1 288.7,159.1 H299.6 Q303.6,159.1 303.6,163.1 V196.0 Z"><title>11/16 주 440</title></path><path class="bar" d="M318.4,196.0 V159.7 Q318.4,155.7 322.4,155.7 H333.3 Q337.3,155.7 337.3,159.7 V196.0 Z"><title>11/23 주 480</title></path><path class="bar" d="M352.1,196.0 V161.8 Q352.1,157.8 356.1,157.8 H366.9 Q370.9,157.8 370.9,161.8 V196.0 Z"><title>11/30 주 455</title></path><path class="bar last" d="M385.7,196.0 V148.0 Q385.7,144.0 389.7,144.0 H400.6 Q404.6,144.0 404.6,148.0 V196.0 Z"><title>12/7 주 620</title></path><text class="tv" x="411.0" y="140.0" text-anchor="end">620</text><text class="tk" x="24.8" y="218.0" text-anchor="middle">9/21</text><text class="tk" x="125.8" y="218.0" text-anchor="middle">10/12</text><text class="tk" x="226.8" y="218.0" text-anchor="middle">11/2</text><text class="tk" x="327.8" y="218.0" text-anchor="middle">11/23</text><text class="tk" x="395.2" y="218.0" text-anchor="middle">12/7</text></svg><p class="note">유료 구독 순증을 선행 지표로 두고 주간 정산 예정액은 결과 지표로 기록합니다.</p><div class="mrs"><div class="mr"><span class="n">유료 구독 순증<i>선행</i></span><span class="p">전주 +5</span><b class="v">+9</b><span class="chip up">▲ 상승</span></div><div class="mr"><span class="n">콘텐츠 조회수<i>진단</i></span><span class="p">전주 455</span><b class="v">620</b><span class="chip up">▲ 상승</span></div><div class="mr"><span class="n">주간 정산 예정액<i>결과</i></span><span class="p">전주 16만 원</span><b class="v">21.5만 원</b><span class="chip count">건수</span></div></div><details class="sub-fold"><summary>12주 수치표 펼치기</summary><div class="tw"><table><thead><tr><th>지표</th><th>9/21</th><th>9/28</th><th>10/5</th><th>10/12</th><th>10/19</th><th>10/26</th><th>11/2</th><th>11/9</th><th>11/16</th><th>11/23</th><th>11/30</th><th>12/7</th></tr></thead><tbody><tr><th>유료 구독 순증</th><td class="num">+3</td><td class="num">+4</td><td class="num">+3</td><td class="num">+5</td><td class="num">+4</td><td class="num">+5</td><td class="num">+4</td><td class="num">+6</td><td class="num">+5</td><td class="num">+6</td><td class="num">+5</td><td class="num">+9</td></tr><tr><th>콘텐츠 조회수</th><td class="num">310</td><td class="num">340</td><td class="num">320</td><td class="num">390</td><td class="num">370</td><td class="num">410</td><td class="num">395</td><td class="num">460</td><td class="num">440</td><td class="num">480</td><td class="num">455</td><td class="num">620</td></tr><tr><th>주간 정산 예정액</th><td class="num">11.2만 원</td><td class="num">12.1만 원</td><td class="num">11.8만 원</td><td class="num">13.4만 원</td><td class="num">13만 원</td><td class="num">14.2만 원</td><td class="num">13.9만 원</td><td class="num">15.8만 원</td><td class="num">15.2만 원</td><td class="num">16.4만 원</td><td class="num">16만 원</td><td class="num">21.5만 원</td></tr></tbody></table></div></details></article><article class="pn ch" id="ch-instagram"><div class="ch-h"><div class="ch-h-left"><h3>인스타그램</h3><span class="mode-badge">API</span></div><span class="chip down">▼ 하강</span></div><div class="hero"><div class="k">도달 1천 회당 팔로우 순증 (선행 기준 지표)</div><div class="v">2.10</div><p class="note">전주 3.30, 집계 창 12/7~12/13</p></div><div class="lg"><span><i></i>선행: 도달 1천 회당 팔로우 순증</span><span><i class="b"></i>진단: 주간 도달 계정 수</span><span><i class="s"></i>튄 주</span></div><svg class="cht" viewBox="0 0 420 226" role="img" aria-label="인스타그램 12주 추이, 위 패널 선행 지표 도달 1천 회당 팔로우 순증, 아래 패널 진단 지표 주간 도달 계정 수" data-panels="2" data-dual-axis="false"><rect class="band" x="211.0" y="24" width="31.7" height="172" rx="6"/><circle class="sb" cx="226.8" cy="12" r="8.5"/><text class="sn" x="226.8" y="15.5" text-anchor="middle">1</text><rect class="band" x="379.3" y="24" width="31.7" height="172" rx="6"/><circle class="sb" cx="395.2" cy="12" r="8.5"/><text class="sn" x="395.2" y="15.5" text-anchor="middle">2</text><text class="plbl" x="10.0" y="33.0" text-anchor="start">선행: 도달 1천 회당 팔로우 순증</text><text class="plbl" x="10.0" y="133.0" text-anchor="start">진단: 주간 도달 계정 수</text><line class="grid" x1="8" x2="412" y1="114" y2="114"/><path class="ar" d="M24.8,83.1 L58.5,81.1 L92.2,84.1 L125.8,82.1 L159.5,80.1 L193.2,82.1 L226.8,53.1 L260.5,79.1 L294.2,81.1 L327.8,82.1 L361.5,81.1 L395.2,93.0 L395.2,114.0 L24.8,114.0 Z"/><path class="ln" d="M24.8,83.1 L58.5,81.1 L92.2,84.1 L125.8,82.1 L159.5,80.1 L193.2,82.1 L226.8,53.1 L260.5,79.1 L294.2,81.1 L327.8,82.1 L361.5,81.1 L395.2,93.0"/><circle class="pt" cx="24.8" cy="83.1" r="2.5"><title>9/21 주 3.10</title></circle><circle class="pt" cx="58.5" cy="81.1" r="2.5"><title>9/28 주 3.30</title></circle><circle class="pt" cx="92.2" cy="84.1" r="2.5"><title>10/5 주 3.00</title></circle><circle class="pt" cx="125.8" cy="82.1" r="2.5"><title>10/12 주 3.20</title></circle><circle class="pt" cx="159.5" cy="80.1" r="2.5"><title>10/19 주 3.40</title></circle><circle class="pt" cx="193.2" cy="82.1" r="2.5"><title>10/26 주 3.20</title></circle><circle class="pt" cx="226.8" cy="53.1" r="2.5"><title>11/2 주 6.10</title></circle><circle class="pt" cx="260.5" cy="79.1" r="2.5"><title>11/9 주 3.50</title></circle><circle class="pt" cx="294.2" cy="81.1" r="2.5"><title>11/16 주 3.30</title></circle><circle class="pt" cx="327.8" cy="82.1" r="2.5"><title>11/23 주 3.20</title></circle><circle class="pt" cx="361.5" cy="81.1" r="2.5"><title>11/30 주 3.30</title></circle><circle class="pt last" cx="395.2" cy="93.0" r="4.2"><title>12/7 주 2.10</title></circle><text class="tv" x="226.8" y="45.1" text-anchor="middle">6.10</text><text class="tv" x="411.0" y="85.0" text-anchor="end">2.10</text><line class="grid" x1="8" x2="412" y1="196.0" y2="196.0"/><path class="bar" d="M15.4,196.0 V185.2 Q15.4,181.2 19.4,181.2 H30.3 Q34.3,181.2 34.3,185.2 V196.0 Z"><title>9/21 주 4,200</title></path><path class="bar" d="M49.1,196.0 V184.2 Q49.1,180.2 53.1,180.2 H63.9 Q67.9,180.2 67.9,184.2 V196.0 Z"><title>9/28 주 4,500</title></path><path class="bar" d="M82.7,196.0 V185.6 Q82.7,181.6 86.7,181.6 H97.6 Q101.6,181.6 101.6,185.6 V196.0 Z"><title>10/5 주 4,100</title></path><path class="bar" d="M116.4,196.0 V184.5 Q116.4,180.5 120.4,180.5 H131.3 Q135.3,180.5 135.3,184.5 V196.0 Z"><title>10/12 주 4,400</title></path><path class="bar" d="M150.1,196.0 V183.3 Q150.1,179.3 154.1,179.3 H164.9 Q168.9,179.3 168.9,183.3 V196.0 Z"><title>10/19 주 4,750</title></path><path class="bar" d="M183.7,196.0 V183.8 Q183.7,179.8 187.7,179.8 H198.6 Q202.6,179.8 202.6,183.8 V196.0 Z"><title>10/26 주 4,600</title></path><path class="bar" d="M217.4,196.0 V148.0 Q217.4,144.0 221.4,144.0 H232.3 Q236.3,144.0 236.3,148.0 V196.0 Z"><title>11/2 주 14,800</title></path><text class="tv" x="226.8" y="140.0" text-anchor="middle">14,800</text><path class="bar" d="M251.1,196.0 V182.1 Q251.1,178.1 255.1,178.1 H265.9 Q269.9,178.1 269.9,182.1 V196.0 Z"><title>11/9 주 5,100</title></path><path class="bar" d="M284.7,196.0 V183.1 Q284.7,179.1 288.7,179.1 H299.6 Q303.6,179.1 303.6,183.1 V196.0 Z"><title>11/16 주 4,800</title></path><path class="bar" d="M318.4,196.0 V184.0 Q318.4,180.0 322.4,180.0 H333.3 Q337.3,180.0 337.3,184.0 V196.0 Z"><title>11/23 주 4,550</title></path><path class="bar" d="M352.1,196.0 V183.7 Q352.1,179.7 356.1,179.7 H366.9 Q370.9,179.7 370.9,183.7 V196.0 Z"><title>11/30 주 4,650</title></path><path class="bar last" d="M385.7,196.0 V188.1 Q385.7,184.1 389.7,184.1 H400.6 Q404.6,184.1 404.6,188.1 V196.0 Z"><title>12/7 주 3,400</title></path><text class="tv" x="411.0" y="180.1" text-anchor="end">3,400</text><text class="tk" x="24.8" y="218.0" text-anchor="middle">9/21</text><text class="tk" x="125.8" y="218.0" text-anchor="middle">10/12</text><text class="tk" x="226.8" y="218.0" text-anchor="middle">11/2</text><text class="tk" x="327.8" y="218.0" text-anchor="middle">11/23</text><text class="tk" x="395.2" y="218.0" text-anchor="middle">12/7</text></svg><p class="note">도달 1천 회당 팔로우 순증으로 콘텐츠의 신규 팬 전환 효율을 점검합니다.</p><ol class="evs"><li class="ev"><div class="eh"><span class="no">1</span><b>11/2~11/8 주</b><span class="tag">도달 1천 회당 팔로우 순증 6.10, 12주 중앙값 3.25 ▲</span><span class="tag">주간 도달 계정 수 14,800, 12주 중앙값 4,575 ▲</span></div><p>11월 4일 올린 반복 문서 작업 단축 3단계 릴스가 저장 수 310회와 조회 11,900회로 확산되었습니다. (출처: posts.csv)</p></li><li class="ev"><div class="eh"><span class="no">2</span><b>12/7~12/13 주</b><span class="tag">도달 1천 회당 팔로우 순증 2.10, 12주 중앙값 3.25 ▼</span><span class="tag">주간 도달 계정 수 3,400, 12주 중앙값 4,575 ▼</span></div><p class="none">원인 미확인</p></li></ol><div class="mrs"><div class="mr"><span class="n">도달 1천 회당 팔로우 순증<i>선행</i></span><span class="p">전주 3.30</span><b class="v">2.10</b><span class="chip down">▼ 하강</span></div><div class="mr"><span class="n">주간 도달 계정 수<i>진단</i></span><span class="p">전주 4,650</span><b class="v">3,400</b><span class="chip down">▼ 하강</span></div><div class="mr"><span class="n">프로필 링크 클릭<i>결과</i></span><span class="p">전주 31</span><b class="v">19</b><span class="chip count">건수</span></div></div><details class="sub-fold"><summary>12주 수치표 펼치기</summary><div class="tw"><table><thead><tr><th>지표</th><th>9/21</th><th>9/28</th><th>10/5</th><th>10/12</th><th>10/19</th><th>10/26</th><th>11/2</th><th>11/9</th><th>11/16</th><th>11/23</th><th>11/30</th><th>12/7</th></tr></thead><tbody><tr><th>도달 1천 회당 팔로우 순증</th><td class="num">3.10</td><td class="num">3.30</td><td class="num">3.00</td><td class="num">3.20</td><td class="num">3.40</td><td class="num">3.20</td><td class="num sp">6.10</td><td class="num">3.50</td><td class="num">3.30</td><td class="num">3.20</td><td class="num">3.30</td><td class="num sp">2.10</td></tr><tr><th>주간 도달 계정 수</th><td class="num">4,200</td><td class="num">4,500</td><td class="num">4,100</td><td class="num">4,400</td><td class="num">4,750</td><td class="num">4,600</td><td class="num sp">14,800</td><td class="num">5,100</td><td class="num">4,800</td><td class="num">4,550</td><td class="num">4,650</td><td class="num sp">3,400</td></tr><tr><th>프로필 링크 클릭</th><td class="num">28</td><td class="num">31</td><td class="num">26</td><td class="num">29</td><td class="num">34</td><td class="num">30</td><td class="num">118</td><td class="num">36</td><td class="num">32</td><td class="num">29</td><td class="num">31</td><td class="num">19</td></tr></tbody></table></div></details></article><article class="pn ch" id="ch-linkedin"><div class="ch-h"><div class="ch-h-left"><h3>링크드인</h3><span class="mode-badge">파일 드롭</span></div><span class="chip up">▲ 상승</span></div><div class="hero"><div class="k">노출 1천 회당 팔로워 순증 (선행 기준 지표)</div><div class="v">3.60</div><p class="note">전주 2.50, 집계 창 12/7~12/13</p></div><div class="lg"><span><i></i>선행: 노출 1천 회당 팔로워 순증</span><span><i class="b"></i>진단: 주간 노출수</span><span><i class="s"></i>튄 주</span></div><svg class="cht" viewBox="0 0 420 226" role="img" aria-label="링크드인 12주 추이, 위 패널 선행 지표 노출 1천 회당 팔로워 순증, 아래 패널 진단 지표 주간 노출수" data-panels="2" data-dual-axis="false"><rect class="band" x="312.0" y="24" width="31.7" height="172" rx="6"/><circle class="sb" cx="327.8" cy="12" r="8.5"/><text class="sn" x="327.8" y="15.5" text-anchor="middle">1</text><rect class="band" x="379.3" y="24" width="31.7" height="172" rx="6"/><circle class="sb" cx="395.2" cy="12" r="8.5"/><text class="sn" x="395.2" y="15.5" text-anchor="middle">2</text><text class="plbl" x="10.0" y="33.0" text-anchor="start">선행: 노출 1천 회당 팔로워 순증</text><text class="plbl" x="10.0" y="133.0" text-anchor="start">진단: 주간 노출수</text><line class="grid" x1="8" x2="412" y1="114" y2="114"/><path class="ar" d="M24.8,90.1 L58.5,87.9 L92.2,91.2 L125.8,86.8 L159.5,89.0 L193.2,85.7 L226.8,87.9 L260.5,86.8 L294.2,84.7 L327.8,53.1 L361.5,86.8 L395.2,74.9 L395.2,114.0 L24.8,114.0 Z"/><path class="ln" d="M24.8,90.1 L58.5,87.9 L92.2,91.2 L125.8,86.8 L159.5,89.0 L193.2,85.7 L226.8,87.9 L260.5,86.8 L294.2,84.7 L327.8,53.1 L361.5,86.8 L395.2,74.9"/><circle class="pt" cx="24.8" cy="90.1" r="2.5"><title>9/21 주 2.20</title></circle><circle class="pt" cx="58.5" cy="87.9" r="2.5"><title>9/28 주 2.40</title></circle><circle class="pt" cx="92.2" cy="91.2" r="2.5"><title>10/5 주 2.10</title></circle><circle class="pt" cx="125.8" cy="86.8" r="2.5"><title>10/12 주 2.50</title></circle><circle class="pt" cx="159.5" cy="89.0" r="2.5"><title>10/19 주 2.30</title></circle><circle class="pt" cx="193.2" cy="85.7" r="2.5"><title>10/26 주 2.60</title></circle><circle class="pt" cx="226.8" cy="87.9" r="2.5"><title>11/2 주 2.40</title></circle><circle class="pt" cx="260.5" cy="86.8" r="2.5"><title>11/9 주 2.50</title></circle><circle class="pt" cx="294.2" cy="84.7" r="2.5"><title>11/16 주 2.70</title></circle><circle class="pt" cx="327.8" cy="53.1" r="2.5"><title>11/23 주 5.60</title></circle><circle class="pt" cx="361.5" cy="86.8" r="2.5"><title>11/30 주 2.50</title></circle><circle class="pt last" cx="395.2" cy="74.9" r="4.2"><title>12/7 주 3.60</title></circle><text class="tv" x="327.8" y="45.1" text-anchor="middle">5.60</text><text class="tv" x="411.0" y="66.9" text-anchor="end">3.60</text><line class="grid" x1="8" x2="412" y1="196.0" y2="196.0"/><path class="bar" d="M15.4,196.0 V185.3 Q15.4,181.3 19.4,181.3 H30.3 Q34.3,181.3 34.3,185.3 V196.0 Z"><title>9/21 주 5,200</title></path><path class="bar" d="M49.1,196.0 V184.2 Q49.1,180.2 53.1,180.2 H63.9 Q67.9,180.2 67.9,184.2 V196.0 Z"><title>9/28 주 5,600</title></path><path class="bar" d="M82.7,196.0 V186.2 Q82.7,182.2 86.7,182.2 H97.6 Q101.6,182.2 101.6,186.2 V196.0 Z"><title>10/5 주 4,900</title></path><path class="bar" d="M116.4,196.0 V183.6 Q116.4,179.6 120.4,179.6 H131.3 Q135.3,179.6 135.3,183.6 V196.0 Z"><title>10/12 주 5,800</title></path><path class="bar" d="M150.1,196.0 V184.7 Q150.1,180.7 154.1,180.7 H164.9 Q168.9,180.7 168.9,184.7 V196.0 Z"><title>10/19 주 5,400</title></path><path class="bar" d="M183.7,196.0 V182.8 Q183.7,178.8 187.7,178.8 H198.6 Q202.6,178.8 202.6,182.8 V196.0 Z"><title>10/26 주 6,100</title></path><path class="bar" d="M217.4,196.0 V183.8 Q217.4,179.8 221.4,179.8 H232.3 Q236.3,179.8 236.3,183.8 V196.0 Z"><title>11/2 주 5,750</title></path><path class="bar" d="M251.1,196.0 V183.2 Q251.1,179.2 255.1,179.2 H265.9 Q269.9,179.2 269.9,183.2 V196.0 Z"><title>11/9 주 5,950</title></path><path class="bar" d="M284.7,196.0 V182.2 Q284.7,178.2 288.7,178.2 H299.6 Q303.6,178.2 303.6,182.2 V196.0 Z"><title>11/16 주 6,300</title></path><path class="bar" d="M318.4,196.0 V148.0 Q318.4,144.0 322.4,144.0 H333.3 Q337.3,144.0 337.3,148.0 V196.0 Z"><title>11/23 주 18,400</title></path><text class="tv" x="327.8" y="140.0" text-anchor="middle">18,400</text><path class="bar" d="M352.1,196.0 V182.5 Q352.1,178.5 356.1,178.5 H366.9 Q370.9,178.5 370.9,182.5 V196.0 Z"><title>11/30 주 6,200</title></path><path class="bar last" d="M385.7,196.0 V177.1 Q385.7,173.1 389.7,173.1 H400.6 Q404.6,173.1 404.6,177.1 V196.0 Z"><title>12/7 주 8,100</title></path><text class="tv" x="411.0" y="169.1" text-anchor="end">8,100</text><text class="tk" x="24.8" y="218.0" text-anchor="middle">9/21</text><text class="tk" x="125.8" y="218.0" text-anchor="middle">10/12</text><text class="tk" x="226.8" y="218.0" text-anchor="middle">11/2</text><text class="tk" x="327.8" y="218.0" text-anchor="middle">11/23</text><text class="tk" x="395.2" y="218.0" text-anchor="middle">12/7</text></svg><p class="note">Creator Analytics 7일 .xlsx 요약 파일을 inbox/linkedin/ 에 넣으면 표준 라이브러리 파서가 자동 적재합니다.</p><ol class="evs"><li class="ev"><div class="eh"><span class="no">1</span><b>11/23~11/29 주</b><span class="tag">노출 1천 회당 팔로워 순증 5.60, 12주 중앙값 2.50 ▲</span><span class="tag">주간 노출수 18,400, 12주 중앙값 5,875 ▲</span></div><p>11월 25일 게시한 코드 기반 주간 회고 시스템 사례 글이 재게시 48회, 조회 14,200회로 크게 확산되었습니다. (출처: posts.csv)</p></li><li class="ev"><div class="eh"><span class="no">2</span><b>12/7~12/13 주</b><span class="tag">노출 1천 회당 팔로워 순증 3.60, 12주 중앙값 2.50 ▲</span><span class="tag">주간 노출수 8,100, 12주 중앙값 5,875 ▲</span></div><p>12월 11일 게시한 2패널 차트 전환 경험 글이 조회 6,100회와 반응 198건을 만들었습니다. (출처: posts.csv)</p></li></ol><div class="mrs"><div class="mr"><span class="n">노출 1천 회당 팔로워 순증<i>선행</i></span><span class="p">전주 2.50</span><b class="v">3.60</b><span class="chip up">▲ 상승</span></div><div class="mr"><span class="n">주간 노출수<i>진단</i></span><span class="p">전주 6,200</span><b class="v">8,100</b><span class="chip up">▲ 상승</span></div><div class="mr"><span class="n">주간 참여 수<i>결과</i></span><span class="p">전주 172</span><b class="v">245</b><span class="chip count">건수</span></div></div><details class="sub-fold"><summary>12주 수치표 펼치기</summary><div class="tw"><table><thead><tr><th>지표</th><th>9/21</th><th>9/28</th><th>10/5</th><th>10/12</th><th>10/19</th><th>10/26</th><th>11/2</th><th>11/9</th><th>11/16</th><th>11/23</th><th>11/30</th><th>12/7</th></tr></thead><tbody><tr><th>노출 1천 회당 팔로워 순증</th><td class="num">2.20</td><td class="num">2.40</td><td class="num">2.10</td><td class="num">2.50</td><td class="num">2.30</td><td class="num">2.60</td><td class="num">2.40</td><td class="num">2.50</td><td class="num">2.70</td><td class="num sp">5.60</td><td class="num">2.50</td><td class="num sp">3.60</td></tr><tr><th>주간 노출수</th><td class="num">5,200</td><td class="num">5,600</td><td class="num">4,900</td><td class="num">5,800</td><td class="num">5,400</td><td class="num">6,100</td><td class="num">5,750</td><td class="num">5,950</td><td class="num">6,300</td><td class="num sp">18,400</td><td class="num">6,200</td><td class="num sp">8,100</td></tr><tr><th>주간 참여 수</th><td class="num">140</td><td class="num">155</td><td class="num">132</td><td class="num">162</td><td class="num">148</td><td class="num">174</td><td class="num">158</td><td class="num">166</td><td class="num">180</td><td class="num">520</td><td class="num">172</td><td class="num">245</td></tr></tbody></table></div></details></article><article class="pn ch" id="ch-tistory"><div class="ch-h"><div class="ch-h-left"><h3>티스토리</h3><span class="mode-badge">파일 드롭</span></div><span class="chip flat">유지</span></div><div class="hero"><div class="k">검색 유입 방문수 (선행 기준 지표)</div><div class="v">670</div><p class="note">전주 645, 집계 창 12/7~12/13</p></div><div class="lg"><span><i></i>선행: 검색 유입 방문수</span><span><i class="b"></i>진단: 전체 방문수</span></div><svg class="cht" viewBox="0 0 420 226" role="img" aria-label="티스토리 12주 추이, 위 패널 선행 지표 검색 유입 방문수, 아래 패널 진단 지표 전체 방문수" data-panels="2" data-dual-axis="false"><text class="plbl" x="10.0" y="33.0" text-anchor="start">선행: 검색 유입 방문수</text><text class="plbl" x="10.0" y="133.0" text-anchor="start">진단: 전체 방문수</text><line class="grid" x1="8" x2="412" y1="114" y2="114"/><path class="ar" d="M24.8,60.4 L58.5,58.6 L92.2,59.5 L125.8,57.2 L125.8,114.0 L24.8,114.0 Z"/><path class="ln" d="M24.8,60.4 L58.5,58.6 L92.2,59.5 L125.8,57.2"/><path class="ar" d="M193.2,55.9 L226.8,56.8 L260.5,54.5 L294.2,55.9 L327.8,54.0 L361.5,55.4 L395.2,53.1 L395.2,114.0 L193.2,114.0 Z"/><path class="ln" d="M193.2,55.9 L226.8,56.8 L260.5,54.5 L294.2,55.9 L327.8,54.0 L361.5,55.4 L395.2,53.1"/><circle class="pt" cx="24.8" cy="60.4" r="2.5"><title>9/21 주 590</title></circle><circle class="pt" cx="58.5" cy="58.6" r="2.5"><title>9/28 주 610</title></circle><circle class="pt" cx="92.2" cy="59.5" r="2.5"><title>10/5 주 600</title></circle><circle class="pt" cx="125.8" cy="57.2" r="2.5"><title>10/12 주 625</title></circle><circle class="pt" cx="193.2" cy="55.9" r="2.5"><title>10/26 주 640</title></circle><circle class="pt" cx="226.8" cy="56.8" r="2.5"><title>11/2 주 630</title></circle><circle class="pt" cx="260.5" cy="54.5" r="2.5"><title>11/9 주 655</title></circle><circle class="pt" cx="294.2" cy="55.9" r="2.5"><title>11/16 주 640</title></circle><circle class="pt" cx="327.8" cy="54.0" r="2.5"><title>11/23 주 660</title></circle><circle class="pt" cx="361.5" cy="55.4" r="2.5"><title>11/30 주 645</title></circle><circle class="pt last" cx="395.2" cy="53.1" r="4.2"><title>12/7 주 670</title></circle><text class="tv" x="411.0" y="45.1" text-anchor="end">670</text><line class="grid" x1="8" x2="412" y1="196.0" y2="196.0"/><path class="bar" d="M15.4,196.0 V155.4 Q15.4,151.4 19.4,151.4 H30.3 Q34.3,151.4 34.3,155.4 V196.0 Z"><title>9/21 주 1,080</title></path><path class="bar" d="M49.1,196.0 V153.8 Q49.1,149.8 53.1,149.8 H63.9 Q67.9,149.8 67.9,153.8 V196.0 Z"><title>9/28 주 1,120</title></path><path class="bar" d="M82.7,196.0 V154.6 Q82.7,150.6 86.7,150.6 H97.6 Q101.6,150.6 101.6,154.6 V196.0 Z"><title>10/5 주 1,100</title></path><path class="bar" d="M116.4,196.0 V153.0 Q116.4,149.0 120.4,149.0 H131.3 Q135.3,149.0 135.3,153.0 V196.0 Z"><title>10/12 주 1,140</title></path><path class="bar" d="M183.7,196.0 V150.9 Q183.7,146.9 187.7,146.9 H198.6 Q202.6,146.9 202.6,150.9 V196.0 Z"><title>10/26 주 1,190</title></path><path class="bar" d="M217.4,196.0 V151.7 Q217.4,147.7 221.4,147.7 H232.3 Q236.3,147.7 236.3,151.7 V196.0 Z"><title>11/2 주 1,170</title></path><path class="bar" d="M251.1,196.0 V150.1 Q251.1,146.1 255.1,146.1 H265.9 Q269.9,146.1 269.9,150.1 V196.0 Z"><title>11/9 주 1,210</title></path><path class="bar" d="M284.7,196.0 V151.3 Q284.7,147.3 288.7,147.3 H299.6 Q303.6,147.3 303.6,151.3 V196.0 Z"><title>11/16 주 1,180</title></path><path class="bar" d="M318.4,196.0 V149.2 Q318.4,145.2 322.4,145.2 H333.3 Q337.3,145.2 337.3,149.2 V196.0 Z"><title>11/23 주 1,230</title></path><path class="bar" d="M352.1,196.0 V150.5 Q352.1,146.5 356.1,146.5 H366.9 Q370.9,146.5 370.9,150.5 V196.0 Z"><title>11/30 주 1,200</title></path><path class="bar last" d="M385.7,196.0 V148.0 Q385.7,144.0 389.7,144.0 H400.6 Q404.6,144.0 404.6,148.0 V196.0 Z"><title>12/7 주 1,260</title></path><text class="tv" x="411.0" y="140.0" text-anchor="end">1,260</text><text class="tk" x="24.8" y="218.0" text-anchor="middle">9/21</text><text class="tk" x="125.8" y="218.0" text-anchor="middle">10/12</text><text class="tk" x="226.8" y="218.0" text-anchor="middle">11/2</text><text class="tk" x="327.8" y="218.0" text-anchor="middle">11/23</text><text class="tk" x="395.2" y="218.0" text-anchor="middle">12/7</text></svg><p class="note">검색 유입 방문수를 선행 지표로 두고 주간 광고 수익을 결과 지표로 함께 추적합니다.</p><div class="mrs"><div class="mr"><span class="n">검색 유입 방문수<i>선행</i></span><span class="p">전주 645</span><b class="v">670</b><span class="chip flat">유지</span></div><div class="mr"><span class="n">전체 방문수<i>진단</i></span><span class="p">전주 1,200</span><b class="v">1,260</b><span class="chip flat">유지</span></div><div class="mr"><span class="n">주간 광고 수익<i>결과</i></span><span class="p">전주 2.8만 원</span><b class="v">3.0만 원</b><span class="chip count">건수</span></div></div><details class="sub-fold"><summary>12주 수치표 펼치기</summary><div class="tw"><table><thead><tr><th>지표</th><th>9/21</th><th>9/28</th><th>10/5</th><th>10/12</th><th>10/19</th><th>10/26</th><th>11/2</th><th>11/9</th><th>11/16</th><th>11/23</th><th>11/30</th><th>12/7</th></tr></thead><tbody><tr><th>검색 유입 방문수</th><td class="num">590</td><td class="num">610</td><td class="num">600</td><td class="num">625</td><td class="num">없음</td><td class="num">640</td><td class="num">630</td><td class="num">655</td><td class="num">640</td><td class="num">660</td><td class="num">645</td><td class="num">670</td></tr><tr><th>전체 방문수</th><td class="num">1,080</td><td class="num">1,120</td><td class="num">1,100</td><td class="num">1,140</td><td class="num">없음</td><td class="num">1,190</td><td class="num">1,170</td><td class="num">1,210</td><td class="num">1,180</td><td class="num">1,230</td><td class="num">1,200</td><td class="num">1,260</td></tr><tr><th>주간 광고 수익</th><td class="num">2.4만 원</td><td class="num">2.5만 원</td><td class="num">2.5만 원</td><td class="num">2.6만 원</td><td class="num">없음</td><td class="num">2.8만 원</td><td class="num">2.7만 원</td><td class="num">2.8만 원</td><td class="num">2.8만 원</td><td class="num">2.9만 원</td><td class="num">2.8만 원</td><td class="num">3.0만 원</td></tr></tbody></table></div></details></article></div></section><details class="appx" id="appendix"><summary>부록: 전체 수치표, 수집 상태, 판정 규칙</summary><div class="appx-body"><div><p class="sec-label">전체 채널 이번 주 수치표</p><div class="tw"><table><thead><tr><th>채널</th><th>수집 방식</th><th>판정</th><th>선행 지표</th><th>진단 지표</th><th>결과 지표</th><th>발행/목표</th></tr></thead><tbody><tr><td><b>웹페이지</b></td><td>API</td><td><span class="chip up">▲ 상승</span></td><td class="num">265</td><td class="num">1,340</td><td class="num">4건</td><td class="num">2/2편</td></tr><tr><td><b>유튜브</b></td><td>API</td><td><span class="chip up">▲ 상승</span></td><td class="num">5.40</td><td class="num">4,450</td><td class="num">35</td><td class="num">1/1편</td></tr><tr><td><b>네이버 블로그</b></td><td>파일 드롭</td><td><span class="chip flat">유지</span></td><td class="num">1,040</td><td class="num">1,780</td><td class="num">+17</td><td class="num">2/2편</td></tr><tr><td><b>브런치</b></td><td>캡처/수기</td><td><span class="chip unk">미확인</span></td><td class="num">미확인</td><td class="num">미확인</td><td class="num">미확인</td><td class="num">1/1편</td></tr><tr><td><b>네이버 프리미엄콘텐츠</b></td><td>파일 드롭</td><td><span class="chip up">▲ 상승</span></td><td class="num">+9</td><td class="num">620</td><td class="num">21.5만 원</td><td class="num">2/1편</td></tr><tr><td><b>인스타그램</b></td><td>API</td><td><span class="chip down">▼ 하강</span></td><td class="num">2.10</td><td class="num">3,400</td><td class="num">19</td><td class="num">1/3편</td></tr><tr><td><b>링크드인</b></td><td>파일 드롭</td><td><span class="chip up">▲ 상승</span></td><td class="num">3.60</td><td class="num">8,100</td><td class="num">245</td><td class="num">2/2편</td></tr><tr><td><b>티스토리</b></td><td>파일 드롭</td><td><span class="chip flat">유지</span></td><td class="num">670</td><td class="num">1,260</td><td class="num">3.0만 원</td><td class="num">2/2편</td></tr></tbody></table></div></div><div><p class="sec-label">수집 상태</p><p class="note">status.json 이 없습니다. 데모 모드이거나 수동 CSV 직접 실행 상태입니다.</p></div><div><p class="sec-label">판정 규칙과 3층 지표 원칙</p><ul class="rules-list"><li>채널 판정 칩은 선행 지표 하나로만 결정합니다. 진단 지표나 결과 지표의 등락은 채널 칩을 바꾸지 않습니다.</li><li>상승과 하강은 설정 파일(config/channels.json)의 최소 변화폭(min_change) 이상일 때만 판정하며, 그 안쪽은 유지로 둡니다.</li><li>값 없음, 전주 값 없음, 수집 시각이 창 끝보다 이른 옛 값, 창 길이 불일치, 전주가 0인 비율은 모두 미확인(unk)으로 처리합니다.</li><li>튄 주는 12주 시계열의 중앙값과 MAD 기준 수정 z-score 3.5 이상이면서 최소 변화폭 이상 벗어난 주입니다.</li><li>차트는 위 패널(선행)과 아래 패널(진단)로 분리해 이중축 왜곡을 없애고, 결측 구간은 0으로 잇지 않고 끊어 표시합니다.</li></ul></div></div></details>
+<footer>
+  <span>합성 데모 데이터로 생성된 미리보기 리포트</span>
+  <span>© 2026 BuildnWrite. All rights reserved.</span>
+</footer>
+</div>
+</body>
+</html>
